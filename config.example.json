@@ -1,0 +1,46 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "public_url": "",
+    "trust_proxy_headers": true
+  },
+  "database": {
+    "url": "sqlite:/data/gateway.sqlite"
+  },
+  "registration": {
+    "mode": "invite",
+    "default_plan": "standard",
+    "invite_ttl_seconds": 604800,
+    "min_password_length": 12
+  },
+  "tokens": {
+    "access_ttl_seconds": 3600,
+    "refresh_ttl_seconds": 2592000,
+    "device_code_ttl_seconds": 600,
+    "device_interval_seconds": 5
+  },
+  "rate_limit": {
+    "unauthenticated_per_minute": 30,
+    "login_failures_max": 8,
+    "login_lock_seconds": 900
+  },
+  "provider": {
+    "base_url": "https://api.anthropic.com",
+    "api_version": "2023-06-01",
+    "rotation_max_seconds": 120
+  },
+  "models": {
+    "alias_enabled": false,
+    "list": [
+      { "id": "przykladowy-model", "display_name": "Przykładowy model" }
+    ]
+  },
+  "backends": {
+    "mcp": { "url": "http://adres-zaplecza-mcp:8081", "key": "", "timeout_seconds": 300 },
+    "components": { "url": "http://adres-zaplecza-komponentow:8082", "key": "" }
+  },
+  "logging": {
+    "level": "info"
+  }
+}

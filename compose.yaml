@@ -1,0 +1,55 @@
+name: danaco-api-gateway
+
+services:
+  gateway:
+    image: ${DANACO_GATEWAY_IMAGE:-danaco-api-gateway:local}
+    build:
+      context: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DANACO_GATEWAY_MASTER_KEY_FILE: /run/secrets/gateway_master_key
+    secrets:
+      - gateway_master_key
+    ports:
+      - "${DANACO_GATEWAY_BIND:-127.0.0.1}:${DANACO_GATEWAY_PUBLISHED_PORT:-8080}:8080"
+    volumes:
+      - gateway-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  db:
+    profiles:
+      - postgres
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gateway
+      POSTGRES_DB: gateway
+      POSTGRES_PASSWORD_FILE: /run/secrets/gateway_db_password
+    secrets:
+      - gateway_db_password
+    volumes:
+      - gateway-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gateway -d gateway"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+secrets:
+  gateway_master_key:
+    file: ./secrets/gateway_master_key
+  gateway_db_password:
+    file: ./secrets/gateway_db_password
+
+volumes:
+  gateway-data:
+  gateway-db:

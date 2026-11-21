@@ -1,0 +1,16 @@
+.git
+.praca
+node_modules
+data
+secrets
+.test-data-*
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+docs
+README.md
+compose.yaml
+Dockerfile
