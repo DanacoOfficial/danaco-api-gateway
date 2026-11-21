@@ -1,0 +1,78 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Moduł porządkuje nagłówki żądania kierowanego do dostawcy: usuwa nagłówki wewnętrzne, połączeniowe
+// oraz uwierzytelnienie klienta. Moduł filtruje także nagłówki odpowiedzi zwracanej klientowi,
+// przepuszczając wyłącznie pozycje z listy dozwolonej i pomijając nagłówki identyfikujące organizację.
+
+/** Stała zawiera nazwy nagłówków sterujących połączeniem, których nie przekazuje się między stronami. */
+const CONNECTION_HEADERS: ReadonlySet<string> = new Set(["connection", "proxy-connection", "keep-alive", "upgrade", "te", "trailer", "transfer-encoding"]);
+
+/** Stała zawiera nazwy nagłówków bezwarunkowo usuwanych z żądania kierowanego do dostawcy lub zaplecza. */
+const REMOVED_FROM_REQUEST: ReadonlySet<string> = new Set([...CONNECTION_HEADERS, "authorization", "x-api-key", "proxy-authorization", "host", "content-length", "expect", "cookie"]);
+
+/** Funkcja rozstrzyga, czy nazwa nagłówka identyfikuje organizację i dlatego nie może trafić do klienta. */
+function organizationHeader(name: string): boolean {
+  const lowered = name.toLowerCase();
+  return lowered.includes("organization") || lowered.startsWith("anthropic-org") || lowered === "x-organization-id" || lowered === "openai-organization";
+}
+
+function connectionListed(headers: Headers): Set<string> {
+  const result = new Set<string>();
+  const value = headers.get("connection");
+  if (value)
+    for (const token of value.split(",")) {
+      const trimmed = token.trim().toLowerCase();
+      if (trimmed) result.add(trimmed);
+    }
+  return result;
+}
+
+function hasLineBreak(value: string): boolean {
+  return value.includes("\r") || value.includes("\n");
+}
+
+/** Interfejs zawiera parametry porządkowania nagłówków żądania. */
+interface SanitizeOptions {
+  stripPrefixes: readonly string[];
+  removed: readonly string[];
+  userAgent?: string;
+}
+
+/** Funkcja zwraca nagłówki żądania bez wewnętrznych, połączeniowych i uwierzytelniających klienta; pozostałe zachowują kolejność. */
+function sanitizeRequestHeaders(headers: Headers, options: SanitizeOptions): Headers {
+  const prefixes = options.stripPrefixes.map((prefix) => prefix.toLowerCase());
+  const removed = new Set(options.removed.map((name) => name.toLowerCase()));
+  const listed = connectionListed(headers);
+  const result = new Headers();
+  headers.forEach((value, name) => {
+    const key = name.toLowerCase();
+    if (REMOVED_FROM_REQUEST.has(key) || listed.has(key) || removed.has(key) || prefixes.some((prefix) => key.startsWith(prefix))) return;
+    if (key === "user-agent" && options.userAgent) return;
+    if (hasLineBreak(value)) return;
+    result.append(name, value);
+  });
+  if (options.userAgent) result.set("user-agent", options.userAgent);
+  return result;
+}
+
+function allowed(name: string, allowList: readonly string[]): boolean {
+  const lowered = name.toLowerCase();
+  if (CONNECTION_HEADERS.has(lowered) || lowered === "content-length" || organizationHeader(lowered)) return false;
+  for (const pattern of allowList) {
+    const entry = pattern.trim().toLowerCase();
+    if (entry.endsWith("*") && lowered.startsWith(entry.slice(0, -1))) return true;
+    if (lowered === entry) return true;
+  }
+  return false;
+}
+
+/** Funkcja zwraca nagłówki odpowiedzi dla klienta ograniczone do listy dozwolonej; wzorzec zakończony gwiazdką oznacza przedrostek. */
+function filterResponseHeaders(headers: Headers, allowList: readonly string[]): Headers {
+  const result = new Headers();
+  headers.forEach((value, name) => {
+    if (allowed(name, allowList) && !hasLineBreak(value)) result.append(name, value);
+  });
+  return result;
+}
+
+export { CONNECTION_HEADERS, REMOVED_FROM_REQUEST, allowed, filterResponseHeaders, organizationHeader, sanitizeRequestHeaders };
+export type { SanitizeOptions };
