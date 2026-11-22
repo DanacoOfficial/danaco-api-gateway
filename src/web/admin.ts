@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł obsługuje panel administracyjny bramy dostępny wyłącznie dla administratora Danaco:
 // użytkownicy, zaproszenia, tokeny, konta dostawców, plany i limity, zaplecza, klucze usług, zużycie
 // oraz dziennik audytu. Moduł nie zawiera własnej logiki biznesowej i wywołuje operacje usługi

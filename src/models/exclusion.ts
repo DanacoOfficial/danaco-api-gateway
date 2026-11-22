@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł wyznacza blokadę konta dostawcy: jej rodzaj, zakres i termin. Wyznaczenie opiera się na kodzie
 // odpowiedzi, nagłówkach limitu oraz opisie błędu dostawcy po odrzuceniu żądania. Kod z listy kodów
 // wymiany poświadczenia (domyślnie 401 i 403) blokuje całe konto bezterminowo, a blokadę zdejmuje

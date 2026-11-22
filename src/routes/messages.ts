@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł obsługuje punkty modeli zgodne z umową interfejsu: `POST /v1/messages` (także w trybie
 // strumieniowym SSE) oraz `GET /v1/models`. Moduł sprawdza limity planu użytkownika, dopuszcza
 // żądanie przez limit minutowy i równoległości, a następnie przekazuje je brokerowi dostawcy.

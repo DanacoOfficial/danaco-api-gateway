@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł zawiera operacje administracyjne bramy wspólne dla poleceń wiersza poleceń i interfejsu
 // administracyjnego w przeglądarce: użytkownicy, zaproszenia, plany i limity, konta dostawców, klucze
 // usług oraz raporty zużycia i dziennik audytu. Każda operacja zmieniająca stan zapisuje wpis audytu.

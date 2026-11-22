@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł zawiera testy bramy na bazie PostgreSQL. Testy uruchamiają się tylko po ustawieniu zmiennej
 // `TEST_POSTGRES_URL` na adres pustej bazy próbnej; test czyści schemat `public` tej bazy, więc nie wolno
 // wskazywać bazy z danymi. Bez zmiennej testy są pomijane.

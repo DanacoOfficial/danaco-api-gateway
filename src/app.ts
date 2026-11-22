@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł zawiera główny program obsługi HTTP bramy. Program rozdziela żądania na punkty umowy
 // interfejsu danaco-code (`/v1/auth/*`, `/v1/messages`, `/v1/models`, `/v1/code/*`), punkty zdrowia
 // oraz strony przeglądarkowe. Moduł dodaje nagłówki bezpieczeństwa, ogranicza częstotliwość żądań

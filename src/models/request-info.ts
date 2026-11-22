@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł odczytuje z treści żądania i odpowiedzi dane pomocnicze: nazwę modelu, opis błędu dostawcy
 // oraz parametry strumieniowania. Moduł realizuje też aliasowanie nazw modeli, czyli zamianę
 // przedrostka nazwy modelu w żądaniu do dostawcy i jego odwrócenie w odpowiedzi dla klienta.

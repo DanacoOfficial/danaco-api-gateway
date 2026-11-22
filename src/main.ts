@@ -1,5 +1,7 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 #!/usr/bin/env bun
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 // Moduł jest punktem wejścia bramy. Polecenie `serve` uruchamia serwer HTTP z opcjonalnym TLS,
 // a pozostałe polecenia wykonują operacje administracyjne bezpośrednio na bazie danych. Konfigurację
 // czyta wyłącznie ze zmiennych środowiska i pliku wskazanego zmienną `DANACO_GATEWAY_CONFIG`.
