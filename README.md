@@ -6,6 +6,8 @@
 </picture>
 </p>
 
+> **About.** Danaco API Gateway: service gateway of Danaco Code — Danaco account sign-in, model provider keys and routing to backend services. Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
+
 # Danaco API Gateway
 
 Brama danaco-code jest zdalną usługą sieciową, przez którą silnik danaco-code każdego użytkownika loguje się kontem Danaco, korzysta z modeli i z pozostałych usług produktu. Silnik zna tylko jedną domenę, czyli adres bramy, i pobiera wszystko spod ścieżek `/v1/*`.
