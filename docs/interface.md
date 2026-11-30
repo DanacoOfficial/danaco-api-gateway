@@ -1,4 +1,6 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Umowa interfejsu danaco-code
 
 Dokument opisuje interfejs HTTP, który brama udostępnia silnikowi danaco-code oraz usługom zaplecza. Silnik zna tylko jedną domenę, czyli adres bramy, i pobiera wszystko spod ścieżek `/v1/*`. Każde żądanie niesie nagłówek `Authorization: Bearer <token>`, z wyjątkiem żądań rozpoczynających logowanie i odnawiających token.

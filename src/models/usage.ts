@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł mierzy zużycie modeli: odczytuje liczniki tokenów z odpowiedzi dostawcy (zwykłej i
 // strumieniowej), zapisuje je w dziennym liczniku w bazie danych oraz sprawdza dzienne i miesięczne
 // limity planu użytkownika. Sumy bieżące są trzymane w pamięci i odświeżane z bazy w krótkich odstępach.

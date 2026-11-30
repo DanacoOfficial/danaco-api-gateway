@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł zawiera repozytoria danych bramy: użytkowników, plany, zaproszenia, tokeny i klucze dostępu,
 // kody urządzeń, sesje przeglądarkowe, klucze usług, konta dostawców, zużycie oraz dziennik audytu.
 // Wszystkie zapytania są zapisane we wspólnym dla SQLite i PostgreSQL podzbiorze języka SQL.

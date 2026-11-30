@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł zawiera testy integracyjne uwierzytelniania zgodne z umową interfejsu: logowanie urządzenia
 // od początku do końca, odnowienie tokenów, tokeny długoterminowe, wylogowanie, informacje o
 // użytkowniku oraz introspekcja dla usług zaplecza z kluczem usługi.

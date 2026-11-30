@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł wczytuje konfigurację bramy z pliku JSON oraz ze zmiennych środowiska. Zmienne środowiska
 // mają pierwszeństwo przed plikiem, a plik ma pierwszeństwo przed wartościami domyślnymi. Moduł nie
 // zawiera żadnych adresów, nazw hostów ani ścieżek zależnych od serwera, na którym działa brama.

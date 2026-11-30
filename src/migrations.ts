@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł zawiera uporządkowaną listę migracji schematu bazy danych. Instrukcje używają typów
 // wspólnych dla SQLite i PostgreSQL: tekst, liczba całkowita oraz duża liczba całkowita. Czas jest
 // zapisywany jako liczba sekund od epoki uniksowej, a wartości logiczne jako 0 albo 1.

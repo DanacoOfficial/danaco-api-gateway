@@ -1,4 +1,6 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Uruchomienie bramy
 
 Brama jest usługą sieciową napisaną w języku TypeScript dla środowiska Bun. Uruchamia się z samej konfiguracji, więc nie jest związana z żadnym serwerem. Dokument opisuje uruchomienie lokalne, w kontenerze oraz za serwerem proxy.

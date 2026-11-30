@@ -1,4 +1,6 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Konfiguracja bramy
 
 Brama nie zawiera żadnych adresów, nazw hostów ani ścieżek zależnych od serwera. Uruchamia się na dowolnym serwerze z samej konfiguracji, którą stanowią zmienne środowiska oraz opcjonalny plik JSON.
