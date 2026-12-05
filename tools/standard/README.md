@@ -48,12 +48,13 @@ Kody wyjścia: 0 brak naruszeń albo tryb `report`; 1 naruszenia w trybie `block
 | `worktree.untracked` | brak plików nieśledzonych i niezignorowanych | nie |
 | `host.paths` | w repozytorium globalnym brak ścieżek serwera, nazw hostów i katalogów kont | tak |
 | `headers.required` | nagłówek (trzy wiersze noty prawnej i pola Module, Responsibility, Dependencies, Author, Version, License) i stopka (trzy wiersze komentarza) w każdym pliku źródłowym, skrypcie, konfiguracji z komentarzami i dokumencie; w pre-commit tylko pliki zmieniane | tak |
+| `migrations.applied-changed` | treść migracji (katalogi `migrations`, `drizzle`, `alembic`, `flyway`, `db/migrate`) istniejącej w najnowszym tagu wydania albo w `origin/main` nie zmienia się, a plik nie znika; ustalenie wskazuje pierwszy zmieniony wiersz i polecenie przywracające treść | tak |
 
 Wiersz z oznaczeniem `standard-ok` jest pomijany przez reguły treści.
 
 ## Nagłówki i stopki
 
-Reguła `headers.required` pomija pliki bez komentarzy (JSON, `LICENSE`, `NOTICE`), puste, wygenerowane (znacznik `@generated`, `Code generated … DO NOT EDIT`
+Reguła `headers.required` i narzędzie `add-headers.py` domyślnie pomijają migracje bazy danych (`migrations/**`, `drizzle/**`, `alembic/**`, `flyway/**`, `db/migrate/**`: zastosowana migracja ma sumę kontrolną, więc dopisany nagłówek blokuje wdrożenie), fixtures i dane testowe (`fixtures/**`, `testdata/**`, `seed/**`, `__snapshots__/**`) oraz pliki danych (`*.csv`, `*.tsv`, `*.ndjson`, `*.jsonl`); wpisy `header_exempt` konfiguracji dopisują się do tej listy. Reguła pomija też pliki bez komentarzy (JSON, `LICENSE`, `NOTICE`), puste, wygenerowane (znacznik `@generated`, `Code generated … DO NOT EDIT`
 w pierwszych 12 wierszach) i zminimalizowane (wiersz dłuższy niż 3000 znaków) oraz pliki z pola `header_exempt` w `.github/project-standard.json`
 (wzorce fnmatch, na przykład `vendor/**`, `**/fixtures/**`, `**/*.lock`). Składnia komentarza wynika z typu pliku: `#`, `<!-- -->`, `//`, `/* */`, `--`.
 

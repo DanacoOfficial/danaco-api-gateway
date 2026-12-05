@@ -18,7 +18,7 @@ Dokument obowiązuje każdego, kto zmienia repozytorium `danaco-api-gateway`. Sz
 1. Gałąź krótkotrwała z `main`, nazwa `<typ>/<opis>` (typ jak w commitach), na przykład `fix/header-check`.
 2. Commity według Conventional Commits 1.0.0 z podpisem DCO (`git commit -s`); zasady w `docs/conventions/commits.md`.
 3. Haki `pre-commit` (kontrola standardu `--staged` i gitleaks na indeksie) oraz `pre-push` (kontrola standardu `--full`, gitleaks na
-   wypychanym zakresie, kontrola typów i testy usługi) włącza `git config core.hooksPath .githooks`; muszą przechodzić i nie omija się ich
+   wypychanym zakresie i komplet testów `tests/run-all.sh`, w tym testy PostgreSQL) włącza `git config core.hooksPath .githooks`; muszą przechodzić i nie omija się ich
    opcją `--no-verify`.
 4. Pull request z wypełnionym szablonem. Scalanie wyłącznie przez kolejkę scalania (merge commit); bezpośredni push do `main`
    i force-push są zablokowane zestawami reguł.

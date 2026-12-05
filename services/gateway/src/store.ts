@@ -776,6 +776,20 @@ class AuditStore {
     ]);
   }
 
+  /**
+   * Metoda usuwa wpisy dziennika audytu starsze niż `retentionDays` dni i zwraca liczbę usuniętych wierszy. Wartość zero wyłącza retencję
+   * (nic nie jest usuwane). Parametr `now` (sekundy epoki) pozwala wstrzyknąć zegar w testach.
+   */
+  async purge(retentionDays: number, now: number = nowSeconds()): Promise<number> {
+    if (retentionDays <= 0) return 0;
+    return this.#db.run("DELETE FROM audit_log WHERE ts < ?", [Math.floor(now - retentionDays * 86400)]);
+  }
+
+  /** Metoda zwraca liczbę wpisów dziennika audytu; służy diagnostyce i testom. */
+  async count(): Promise<number> {
+    return num((await this.#db.get("SELECT COUNT(*) AS total FROM audit_log"))?.["total"]);
+  }
+
   /** Metoda zwraca ostatnie wpisy dziennika audytu, opcjonalnie z filtrem po akcji. */
   async recent(limit: number, action?: string): Promise<AuditEntry[]> {
     const rows = action

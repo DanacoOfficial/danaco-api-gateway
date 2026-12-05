@@ -24,7 +24,7 @@ import { requestSession } from "./pool.ts";
 import { aliasResponseStream, providerError, requestModel, rewriteModelInPlace } from "./request-info.ts";
 import type { FetchFunction, ProviderRegistry } from "./registry.ts";
 import { UsageScanner } from "./usage.ts";
-import { readPrefix } from "../util.ts";
+import { GatewayError, readPrefix } from "../util.ts";
 import type { UsageMeter } from "./usage.ts";
 
 /** Interfejs opisuje żądanie przekazywane do dostawcy w imieniu użytkownika. */
@@ -124,7 +124,7 @@ class ModelBroker {
   }
 
   /** Metoda owija odpowiedź dostawcy: zlicza zużycie tokenów w trakcie przepływu i zwalnia konto po zakończeniu treści. */
-  #track(response: Response, account: string, model: string, userId: string, started: number, request: ProviderRequest): Response {
+  #track(response: Response, account: string, model: string, userId: string, started: number, request: ProviderRequest, upstream: AbortController): Response {
     const { pool, meter, log } = this.#o;
     let released = false;
     const scanner = new UsageScanner(response.headers.get("content-type") ?? "", this.#o.config.usageScanLimitBytes);
@@ -142,11 +142,16 @@ class ModelBroker {
       return response;
     }
     const reader = response.body.getReader();
+    const idleMs = this.#o.config.streamIdleTimeoutSeconds * 1000;
     const body = new ReadableStream<Uint8Array>({
       /** Metoda pobiera kolejny fragment odpowiedzi dostawcy, zlicza zużycie i przekazuje fragment klientowi. */
       async pull(controller) {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const silence = new Promise<never>((_resolve, reject) => {
+          timer = setTimeout(() => reject(new DOMException("Provider stream idle timeout", "TimeoutError")), idleMs);
+        });
         try {
-          const { done, value } = await reader.read();
+          const { done, value } = await Promise.race([reader.read(), silence]);
           if (done) {
             release();
             controller.close();
@@ -155,8 +160,12 @@ class ModelBroker {
             controller.enqueue(value);
           }
         } catch (error) {
+          if ((error as Error).name === "TimeoutError") log.warn("provider_stream_idle_timeout", { account, model, idle_seconds: idleMs / 1000 });
+          upstream.abort(error);
           release();
           controller.error(error);
+        } finally {
+          clearTimeout(timer);
         }
       },
       /** Metoda zwalnia konto i przerywa czytanie odpowiedzi dostawcy, gdy klient porzuci odpowiedź. */
@@ -219,22 +228,29 @@ class ModelBroker {
         continue;
       }
       pool.acquire(account);
-      const signals = [AbortSignal.timeout(config.requestTimeoutSeconds * 1000)];
-      if (request.signal) signals.push(request.signal);
+      const upstream = new AbortController();
+      const headerTimer = setTimeout(() => upstream.abort(new DOMException("Provider headers timeout", "TimeoutError")), config.requestTimeoutSeconds * 1000);
+      const signal = request.signal ? AbortSignal.any([upstream.signal, request.signal]) : upstream.signal;
       let response: Response;
       try {
-        const init: RequestInit = { method: request.method, headers, signal: AbortSignal.any(signals) };
+        const init: RequestInit = { method: request.method, headers, signal };
         if (outgoing !== undefined && request.method !== "GET" && request.method !== "HEAD") init.body = outgoing as unknown as RequestInit["body"];
         response = await this.#send(config.baseUrl + request.path, init);
       } catch (error) {
+        clearTimeout(headerTimer);
         pool.release(account);
+        if (upstream.signal.aborted && !request.signal?.aborted) {
+          log.warn("provider_headers_timeout", { account, model: upstreamModel, timeout_seconds: config.requestTimeoutSeconds });
+          throw new GatewayError(504, "provider_timeout", "Dostawca modelu nie odpowiedział w dopuszczalnym czasie. Ponów żądanie później.");
+        }
         throw error;
       }
+      clearTimeout(headerTimer);
       const lower: LowerHeaders = lowered(response.headers);
       if (!providerRejection(response.status, lower, config.excludingStatusCodes)) {
         limits.recordResponse(account, response.status, lower, "traffic", upstreamModel);
         pool.accepted(account, role, session);
-        return this.#present(this.#track(response, account, upstreamModel, request.userId, started, request));
+        return this.#present(this.#track(response, account, upstreamModel, request.userId, started, request, upstream));
       }
       pool.release(account);
       const errorText = new TextDecoder().decode(await readPrefix(response, config.errorReadLimitBytes));

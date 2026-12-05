@@ -5,13 +5,13 @@
 #
 # Module:           .githooks/pre-push
 # Responsibility:   Pre-push hook: no push to main, gitleaks on the pushed range, the full project standard check and the service tests.
-# Dependencies:     tools/standard/check-project-standard.py, tests/gateway/test-gateway.sh, gitleaks
+# Dependencies:     tools/standard/check-project-standard.py, tests/run-all.sh, gitleaks
 # Author:           Danaco Official
 # Version:          0.2.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 # Hak pre-push: zakaz bezpośredniego push do main, gitleaks na wypychanym zakresie, pełna kontrola standardu projektu (`--full`)
-# oraz kontrola typów i testy usługi. Zmiany trafiają do main przez pull request i kolejkę scalania.
+# oraz komplet testów repozytorium (`tests/run-all.sh`: kontrola typów i testy usługi, testy PostgreSQL, testy standardu i weryfikacji). Zmiany trafiają do main przez pull request i kolejkę scalania.
 set -euo pipefail
 
 zero=0000000000000000000000000000000000000000
@@ -48,7 +48,7 @@ while read -r _ local_sha remote_ref remote_sha; do
 done
 
 python3 -I tools/standard/check-project-standard.py --root "$root" --full
-bash tests/gateway/test-gateway.sh
+bash tests/run-all.sh
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

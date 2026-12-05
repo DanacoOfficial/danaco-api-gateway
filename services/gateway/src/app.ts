@@ -172,6 +172,7 @@ async function apiRoutes(ctx: AppContext, request: Request, url: URL, ip: string
   if (auth) return auth;
   if (path === "/v1/messages" && request.method === "POST") return handleMessages(ctx, request, await requirePrincipal(ctx, request));
   if (path === "/v1/models" && request.method === "GET") return handleModels(ctx, request, await requirePrincipal(ctx, request));
+  if (path.startsWith("/v1/code/") && /%2f|%5c|%2e/i.test(path)) throw new GatewayError(404, "not_found", "Nie znaleziono zasobu");
   if (serviceFor(path)) return routeToBackend(ctx, request, await requirePrincipal(ctx, request), ip);
   throw new GatewayError(404, "not_found", "Nie znaleziono zasobu");
 }

@@ -20,7 +20,8 @@ Testy przekrojowe repozytorium. Testy jednostkowe i integracyjne usługi leżą 
 | `verify/` | pełna weryfikacja lokalna (`tools/verify`) |
 | `gateway/test-gateway.sh` | kontrola typów i testy usługi `services/gateway` bez sieci |
 
-Testy PostgreSQL uruchamia `tools/postgres-test.sh` na tymczasowej instancji; nie wchodzą do `tests/run-all.sh`, bo wymagają programów serwera PostgreSQL.
+Testy PostgreSQL uruchamia `tools/postgres-test.sh` na tymczasowej instancji; `tests/postgres/test-postgres.sh` włącza je do `tests/run-all.sh`.
+Brak programów PostgreSQL (`initdb`, `pg_ctl`, `psql`) jest jawnym błędem z instrukcją, a nie pominięciem testów; `tests/postgres/test-postgres-missing.sh` sprawdza ten komunikat.
 
 `tests/run-all.sh` uruchamia każdy plik `tests/**/test-*.sh`. Testy usługi można uruchomić też bezpośrednio: `bun test` w katalogu
 `services/gateway`.
