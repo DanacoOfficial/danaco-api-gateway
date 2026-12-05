@@ -80,6 +80,45 @@ function errorResponse(error: GatewayError): Response {
   );
 }
 
+/** Funkcja czyta treść żądania albo odpowiedzi do pamięci i zwraca `undefined`, gdy treść przekracza `limit` bajtów; czytanie zostaje wtedy przerwane. */
+async function readLimited(source: { body: ReadableStream<Uint8Array> | null }, limit: number): Promise<Uint8Array | undefined> {
+  if (!source.body) return new Uint8Array(0);
+  const reader = source.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel().catch(() => undefined);
+      return undefined;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks);
+}
+
+/** Funkcja czyta najwyżej `limit` pierwszych bajtów treści odpowiedzi i przerywa czytanie reszty, więc pamięć nie rośnie z rozmiarem odpowiedzi. */
+async function readPrefix(source: { body: ReadableStream<Uint8Array> | null }, limit: number): Promise<Uint8Array> {
+  if (!source.body) return new Uint8Array(0);
+  const reader = source.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (total < limit) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } catch {
+    // Błąd czytania kończy odczyt; wynikiem jest to, co zdążono odczytać.
+  }
+  await reader.cancel().catch(() => undefined);
+  return Buffer.concat(chunks).subarray(0, limit);
+}
+
 /** Funkcja zwraca wartość zmiennej liczbowej w podanych granicach albo wartość domyślną. */
 function clampNumber(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -92,7 +131,7 @@ function parseIntBounded(text: string | null | undefined, fallback: number, min:
   return Number.isFinite(value) ? clampNumber(value, min, max) : fallback;
 }
 
-export { GatewayError, clampNumber, errorResponse, jsonResponse, newId, newOrderedId, nowSeconds, parseIntBounded, randomToken, safeEqual, sha256Hex };
+export { GatewayError, clampNumber, errorResponse, jsonResponse, newId, newOrderedId, nowSeconds, parseIntBounded, randomToken, readLimited, readPrefix, safeEqual, sha256Hex };
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

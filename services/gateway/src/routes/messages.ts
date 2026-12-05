@@ -16,7 +16,7 @@ import type { Principal } from "../auth.ts";
 import type { AppContext } from "../context.ts";
 import { providerStyleError } from "../models/broker.ts";
 import { requestModel } from "../models/request-info.ts";
-import { GatewayError, jsonResponse } from "../util.ts";
+import { GatewayError, jsonResponse, readLimited } from "../util.ts";
 
 /** Funkcja zwalnia miejsce w limicie równoległości dopiero po odczytaniu albo porzuceniu treści odpowiedzi. */
 function holdUntilDone(response: Response, release: () => void): Response {
@@ -66,8 +66,8 @@ function asProviderError(error: GatewayError): Response {
 async function readBody(request: Request, limit: number): Promise<Uint8Array> {
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > limit) throw new GatewayError(413, "payload_too_large", "Treść żądania przekracza dopuszczalny rozmiar");
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.byteLength > limit) throw new GatewayError(413, "payload_too_large", "Treść żądania przekracza dopuszczalny rozmiar");
+  const bytes = await readLimited(request, limit);
+  if (bytes === undefined) throw new GatewayError(413, "payload_too_large", "Treść żądania przekracza dopuszczalny rozmiar");
   return bytes;
 }
 

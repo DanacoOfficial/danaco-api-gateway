@@ -71,6 +71,8 @@ interface ProviderConfig {
   mainSessionReserveThreshold: number;
   mainSessionReserveMaxShare: number;
   mainSessionIdleSeconds: number;
+  mainSessionMaxPins: number;
+  modelLimitsMaxPerAccount: number;
   responseHeadersAllowed: string[];
   requestTimeoutSeconds: number;
   gatewayConcurrentRequests: number;
@@ -132,7 +134,7 @@ interface GatewayConfig {
     loginFailuresMax: number;
     loginLockSeconds: number;
   };
-  maintenance: { sweepIntervalSeconds: number };
+  maintenance: { sweepIntervalSeconds: number; memorySweepIntervalSeconds: number };
   ui: { usageTableRows: number; auditPageSize: number; auditCliLimit: number };
   provider: ProviderConfig;
   models: ModelInfo[];
@@ -385,6 +387,8 @@ function readProvider(r: Reader): ProviderConfig {
     mainSessionReserveThreshold: r.number("MAIN_SESSION_RESERVE_THRESHOLD", "provider.main_session_reserve_threshold", 0.9, 0, 1),
     mainSessionReserveMaxShare: r.number("MAIN_SESSION_RESERVE_MAX_SHARE", "provider.main_session_reserve_max_share", 0.5, 0, 1),
     mainSessionIdleSeconds: r.number("MAIN_SESSION_IDLE_SECONDS", "provider.main_session_idle_seconds", 3600, 1),
+    mainSessionMaxPins: r.number("MAIN_SESSION_MAX_PINS", "provider.main_session_max_pins", 10000, 1),
+    modelLimitsMaxPerAccount: r.number("MODEL_LIMITS_MAX_PER_ACCOUNT", "provider.model_limits_max_per_account", 64, 1),
     responseHeadersAllowed: r.list("RESPONSE_HEADERS_ALLOWED", "provider.response_headers_allowed", [
       "content-type",
       "content-encoding",
@@ -512,7 +516,10 @@ function buildConfig(r: Reader): GatewayConfig {
     registration,
     tokens: readTokens(r),
     rateLimit: readRateLimit(r),
-    maintenance: { sweepIntervalSeconds: r.number("SWEEP_INTERVAL_SECONDS", "maintenance.sweep_interval_seconds", 60, 1) },
+    maintenance: {
+      sweepIntervalSeconds: r.number("SWEEP_INTERVAL_SECONDS", "maintenance.sweep_interval_seconds", 60, 1),
+      memorySweepIntervalSeconds: r.number("MEMORY_SWEEP_INTERVAL_SECONDS", "maintenance.memory_sweep_interval_seconds", 60, 1),
+    },
     ui: {
       usageTableRows: r.number("UI_USAGE_TABLE_ROWS", "ui.usage_table_rows", 500, 1),
       auditPageSize: r.number("UI_AUDIT_PAGE_SIZE", "ui.audit_page_size", 200, 1),

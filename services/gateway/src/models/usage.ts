@@ -144,6 +144,24 @@ class UsageMeter {
     return totals;
   }
 
+  /** Metoda usuwa z pamięci sumy, których czas ważności minął albo dotyczą poprzedniego dnia, i zwraca liczbę usuniętych wpisów. */
+  sweep(): number {
+    const now = nowSeconds();
+    const day = dayKey(now);
+    let removed = 0;
+    for (const [userId, totals] of this.#totals) {
+      if (totals.day === day && now - totals.loadedAt < this.#cacheSeconds) continue;
+      this.#totals.delete(userId);
+      removed += 1;
+    }
+    return removed;
+  }
+
+  /** Metoda zwraca liczbę użytkowników z sumami w pamięci; służy diagnostyce i testom. */
+  size(): number {
+    return this.#totals.size;
+  }
+
   /** Metoda zapisuje zużycie jednego żądania i zwiększa sumy bieżące; błąd zapisu jest odnotowywany w dzienniku. */
   async record(userId: string, account: string, model: string, usage: TokenUsage | undefined): Promise<void> {
     const added = (usage?.input ?? 0) + (usage?.output ?? 0);

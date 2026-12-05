@@ -13,7 +13,7 @@
     "admin": "bun src/main.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun test",
-    "test:postgres": "bun test tests/postgres.integration.ts"
+    "test:postgres": "bun test ./tests/postgres.integration.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

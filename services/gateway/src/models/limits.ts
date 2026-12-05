@@ -157,6 +157,29 @@ class ClientLimits {
   state(): { inflight: number; queued: number } {
     return { inflight: this.#total, queued: this.#waiters.length };
   }
+
+  /**
+   * Metoda usuwa z pamięci okna i nadpisane limity kluczy, które nie mają zdarzeń w bieżącym oknie, żądań w toku ani
+   * oczekujących w kolejce, i zwraca liczbę usuniętych kluczy. Wywołuje ją zadanie okresowe.
+   */
+  sweep(): number {
+    const now = this.#clock();
+    const queued = new Set(this.#waiters.map((waiter) => waiter.key));
+    let removed = 0;
+    for (const [key, window] of this.#windows) {
+      while (window.length > 0 && now - (window[0] ?? 0) >= this.#windowSeconds) window.shift();
+      if (window.length > 0 || this.#inflight.has(key) || queued.has(key)) continue;
+      this.#windows.delete(key);
+      this.#overrides.delete(key);
+      removed += 1;
+    }
+    return removed;
+  }
+
+  /** Metoda zwraca liczbę wpisów w każdej strukturze pamięci klasy; służy diagnostyce i testom. */
+  sizes(): { windows: number; overrides: number; inflight: number; waiters: number } {
+    return { windows: this.#windows.size, overrides: this.#overrides.size, inflight: this.#inflight.size, waiters: this.#waiters.length };
+  }
 }
 
 /** Klasa liczy zdarzenia w oknie przesuwnym dla dowolnego klucza i służy do ograniczania żądań nieuwierzytelnionych. */
@@ -179,20 +202,38 @@ class SlidingWindow {
   hit(key: string): number {
     const now = this.#clock();
     const list = (this.#hits.get(key) ?? []).filter((at) => now - at < this.#windowSeconds);
-    if (list.length >= this.#limit) {
-      this.#hits.set(key, list);
-      return Math.max(1, Math.ceil(this.#windowSeconds - (now - (list[0] ?? now))));
-    }
-    list.push(now);
+    this.#hits.delete(key);
     this.#hits.set(key, list);
-    if (this.#hits.size > this.#maxKeys) this.sweep();
+    if (list.length >= this.#limit) return Math.max(1, Math.ceil(this.#windowSeconds - (now - (list[0] ?? now))));
+    list.push(now);
+    if (this.#hits.size > this.#maxKeys) this.#enforceKeyLimit();
     return 0;
   }
 
-  /** Metoda usuwa klucze bez zdarzeń w bieżącym oknie. */
-  sweep(): void {
+  /** Metoda usuwa wygasłe klucze, a gdy nadal jest ich więcej niż dopuszcza konfiguracja, także najdawniej użyte klucze. */
+  #enforceKeyLimit(): void {
+    this.sweep();
+    for (const key of this.#hits.keys()) {
+      if (this.#hits.size <= this.#maxKeys) break;
+      this.#hits.delete(key);
+    }
+  }
+
+  /** Metoda usuwa klucze bez zdarzeń w bieżącym oknie i zwraca liczbę usuniętych kluczy. */
+  sweep(): number {
     const now = this.#clock();
-    for (const [key, list] of this.#hits) if (list.every((at) => now - at >= this.#windowSeconds)) this.#hits.delete(key);
+    let removed = 0;
+    for (const [key, list] of this.#hits) {
+      if (!list.every((at) => now - at >= this.#windowSeconds)) continue;
+      this.#hits.delete(key);
+      removed += 1;
+    }
+    return removed;
+  }
+
+  /** Metoda zwraca liczbę śledzonych kluczy; służy diagnostyce i testom. */
+  size(): number {
+    return this.#hits.size;
   }
 }
 

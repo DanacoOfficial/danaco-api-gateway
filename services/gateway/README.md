@@ -25,6 +25,7 @@ bun install --frozen-lockfile
 bun run typecheck        # tsc --noEmit w trybie ścisłym
 bun test                 # testy bez sieci i bez działającej bramy
 bun run test:postgres    # testy PostgreSQL; wymagają zmiennej DANACO_API_GATEWAY_TEST_POSTGRES_URL
+bash ../../tools/postgres-test.sh   # te same testy na tymczasowej lokalnej instancji PostgreSQL (initdb, pg_ctl), usuwanej po teście
 bun src/main.ts help     # lista poleceń serwera i administracji
 ```
 

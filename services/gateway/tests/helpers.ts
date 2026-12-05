@@ -182,6 +182,7 @@ function testPoolSettings(overrides: Partial<PoolSettings> = {}): PoolSettings {
     mainSessionReserveThreshold: provider.mainSessionReserveThreshold,
     mainSessionReserveMaxShare: provider.mainSessionReserveMaxShare,
     mainSessionIdleSeconds: provider.mainSessionIdleSeconds,
+    mainSessionMaxPins: provider.mainSessionMaxPins,
     replaceStatusCodes: provider.replaceStatusCodes,
     unknownResetInitialSeconds: provider.unknownResetInitialSeconds,
     unknownResetMaxSeconds: provider.unknownResetMaxSeconds,

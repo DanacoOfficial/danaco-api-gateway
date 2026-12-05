@@ -134,6 +134,9 @@ Wszystkie poniższe wartości są ustawieniami modułu konfiguracji; kod bramy n
 | `DANACO_API_GATEWAY_RATE_WINDOW_SECONDS` | `rate_limit.window_seconds` | `60` | Długość okna przesuwnego limitów żądań na minutę. |
 | `DANACO_API_GATEWAY_RATE_MAX_TRACKED_KEYS` | `rate_limit.max_tracked_keys` | `50000` | Liczba kluczy limitu żądań nieuwierzytelnionych, po przekroczeniu której brama usuwa klucze bez zdarzeń w oknie. |
 | `DANACO_API_GATEWAY_SWEEP_INTERVAL_SECONDS` | `maintenance.sweep_interval_seconds` | `60` | Odstęp zadania okresowego usuwającego wygasłe blokady, tokeny, kody urządzeń i sesje. |
+| `DANACO_API_GATEWAY_MEMORY_SWEEP_INTERVAL_SECONDS` | `maintenance.memory_sweep_interval_seconds` | `60` | Odstęp przeglądu struktur w pamięci: usuwane są wygasłe okna limitów żądań, wpisy pamięci podręcznej tokenów, sumy zużycia i blokady kont. |
+| `DANACO_API_GATEWAY_MAIN_SESSION_MAX_PINS` | `provider.main_session_max_pins` | `10000` | Największa liczba przypisań sesji głównych do kont; po przekroczeniu usuwane są przypisania najdawniej aktywne. |
+| `DANACO_API_GATEWAY_MODEL_LIMITS_MAX_PER_ACCOUNT` | `provider.model_limits_max_per_account` | `64` | Największa liczba zapamiętanych limitów modeli jednego konta; po przekroczeniu usuwane są limity o najwcześniejszym terminie. |
 | `DANACO_API_GATEWAY_UI_USAGE_TABLE_ROWS` | `ui.usage_table_rows` | `500` | Największa liczba wierszy tabeli zużycia w panelu. |
 | `DANACO_API_GATEWAY_UI_AUDIT_PAGE_SIZE` | `ui.audit_page_size` | `200` | Liczba wpisów dziennika audytu na stronie panelu. |
 | `DANACO_API_GATEWAY_CLI_AUDIT_LIMIT` | `ui.cli_audit_limit` | `50` | Domyślna liczba wpisów polecenia `audit`. |

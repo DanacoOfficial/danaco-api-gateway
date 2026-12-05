@@ -131,11 +131,13 @@ function utilization(entry: AccountEntry, now: number): number | undefined {
  */
 class AccountLimitsState {
   readonly #replaceCodes: readonly number[];
+  readonly #modelLimitsMax: number;
   readonly #clock: () => number;
   readonly #accounts = new Map<string, AccountEntry>();
 
   /** Konstruktor zapamiętuje listę kodów blokujących konto bezterminowo oraz zegar w sekundach. */
-  constructor(replaceCodes: readonly number[], clock: () => number = () => Date.now() / 1000) {
+  constructor(replaceCodes: readonly number[], modelLimitsMax: number, clock: () => number = () => Date.now() / 1000) {
+    this.#modelLimitsMax = modelLimitsMax;
     this.#replaceCodes = replaceCodes;
     this.#clock = clock;
   }
@@ -154,6 +156,13 @@ class AccountLimitsState {
     for (const [name, limit] of Object.entries(old?.model_limits ?? {})) if (name !== model && (limit.reset ?? 0) > now) limits[name] = limit;
     if (modelOnly && model) {
       limits[model] = { http: status, reset: entry.reset ?? null, checked_at: entry.checked_at };
+      const surplus = Object.keys(limits).length - this.#modelLimitsMax;
+      if (surplus > 0)
+        for (const [name] of Object.entries(limits)
+          .filter(([name]) => name !== model)
+          .sort((a, b) => (a[1].reset ?? 0) - (b[1].reset ?? 0))
+          .slice(0, surplus))
+          delete limits[name];
       if (noUsage) entry = old ? { ...old, model_limits: limits } : { checked_at: 0, source, model_limits: limits };
       else {
         entry.state = "ok";
@@ -191,6 +200,13 @@ class AccountLimitsState {
     const value = (util: number | null | undefined, reset: number | null | undefined): number | null =>
       util === undefined || util === null ? null : reset !== undefined && reset !== null && reset <= now ? 0 : util;
     return { "5h": value(entry?.util_5h, entry?.reset_5h), "7d": value(entry?.util_7d, entry?.reset_7d) };
+  }
+
+  /** Metoda zwraca liczbę kont i łączną liczbę limitów modeli w pamięci; służy diagnostyce i testom. */
+  sizes(): { accounts: number; modelLimits: number } {
+    let modelLimits = 0;
+    for (const entry of this.#accounts.values()) modelLimits += Object.keys(entry.model_limits ?? {}).length;
+    return { accounts: this.#accounts.size, modelLimits };
   }
 
   /** Metoda zwraca niezależną kopię stanu wszystkich kont. */

@@ -94,7 +94,7 @@ bun run typecheck   # kontrola typów (TypeScript w trybie ścisłym)
 bun test            # testy; bez sieci (blokada w tests/offline.ts), z bazą SQLite w pamięci
 ```
 
-Testy wymagające serwera PostgreSQL (`bun run test:postgres`) są osobne i uruchamiają się tylko, gdy zmienna `DANACO_API_GATEWAY_TEST_POSTGRES_URL` wskazuje bazę testową.
+Testy wymagające serwera PostgreSQL są osobne: `tools/postgres-test.sh` uruchamia je na tymczasowej lokalnej instancji (`initdb`, `pg_ctl`) i usuwa ją po teście; `bun run test:postgres` używa bazy wskazanej zmienną `DANACO_API_GATEWAY_TEST_POSTGRES_URL`.
 Kontrola zgodności ze standardem projektu: `python3 -I tools/standard/check-project-standard.py --full` (z korzenia repozytorium).
 
 ---
