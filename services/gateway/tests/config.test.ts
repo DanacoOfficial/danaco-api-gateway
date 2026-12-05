@@ -24,7 +24,7 @@ const gatewayRoot = join(import.meta.dir, "..");
 const repositoryRoot = join(gatewayRoot, "..", "..");
 const baseEnv = { [`${ENV_PREFIX}MASTER_KEY`]: MASTER_KEY };
 
-/** Zmienne używane wyłącznie przez plik compose, a nie przez proces bramy. */
+/** Zmienne te czyta wyłącznie plik compose, a proces bramy ich nie czyta. */
 const COMPOSE_ONLY = new Set([`${ENV_PREFIX}IMAGE`, `${ENV_PREFIX}BIND`, `${ENV_PREFIX}PUBLISHED_PORT`]);
 
 /** Funkcja zwraca ścieżki plików `.ts` katalogu wraz z podkatalogami, z pominięciem `node_modules`. */

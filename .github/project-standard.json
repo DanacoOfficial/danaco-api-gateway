@@ -3,7 +3,7 @@
   "profile": "usluga",
   "mode": "block",
   "host_independent": true,
-  "root_allow": [],
+  "root_allow": ["validator-config.json"],
   "case_exempt": [],
   "header_exempt": ["vendor/**", "third_party/**", "**/node_modules/**", "**/testdata/**", "**/fixtures/**", "**/golden/**", "**/__snapshots__/**", "**/*.min.*", "**/*-lock.yaml", "**/*.lock"]
 }

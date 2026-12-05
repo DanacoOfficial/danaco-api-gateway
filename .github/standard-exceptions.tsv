@@ -2,3 +2,4 @@
 # Reguła to identyfikator (na przykład naming.case), grupa z gwiazdką (naming.*) albo gwiazdka. Wzorzec to glob; `katalog/**` obejmuje drzewo.
 # Wiersz bez uzasadnienia jest błędem konfiguracji. Wyjątek wpisuje się tylko dla pliku, którego nie da się zmienić (wymóg narzędzia, kod zewnętrzny).
 host.paths	tests/standard/test_check_project_standard.py	Plik jest identyczną kopią testu wzorca kontroli standardu; zawiera przykładowe ścieżki serwera jako dane testowe reguły host.paths i nie może być zmieniany lokalnie.
+layout.root-entries	validator-config.json	Walidatory style_guard.py i naming_guard.py wczytują konfigurację z pliku o tej nazwie w korzeniu repozytorium; nazwa jest wymogiem narzędzia.
