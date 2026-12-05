@@ -11,8 +11,9 @@
 
 # deploy/
 
-Pliki uruchomienia usługi. Projekt nie jest wdrożony na serwerze, więc nie ma jeszcze przepisu wydania `release.conf` ani `steps/`;
-powstaną razem z pierwszym elementem wydawanym na serwerze.
+Pliki uruchomienia usługi na potrzeby budowy. Status projektu: w budowie, niewdrażana; działająca brama serwera to program Python z
+repozytorium `danaco-config`. Przepisu wydania `release.conf`, `steps/` ani jednostek systemowych nie ma i nie przygotowuje się ich do czasu
+decyzji o wdrożeniu.
 
 | Plik | Rola |
 |---|---|

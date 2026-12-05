@@ -115,6 +115,23 @@ class AuthService {
     );
   }
 
+  /** Metoda usuwa z pamięci podręcznej wpisy, których czas ważności minął, i zwraca liczbę usuniętych wpisów. */
+  sweepCache(): number {
+    const now = nowSeconds();
+    let removed = 0;
+    for (const [key, entry] of this.#cache) {
+      if (entry.until > now && (entry.principal.expiresAt === 0 || entry.principal.expiresAt > now)) continue;
+      this.#cache.delete(key);
+      removed += 1;
+    }
+    return removed;
+  }
+
+  /** Metoda zwraca liczbę wpisów pamięci podręcznej tokenów; służy diagnostyce i testom. */
+  cacheSize(): number {
+    return this.#cache.size;
+  }
+
   /** Metoda czyści pamięć podręczną tokenów, aby unieważnienia działały natychmiast na tej instancji. */
   invalidateCache(): void {
     this.#cache.clear();
@@ -136,7 +153,7 @@ class AuthService {
     const principal: Principal = { user: publicUser(user), tokenId: record.id, kind: record.kind, scopes: record.scopes, expiresAt: record.expiresAt };
     await this.#stores.tokens.touch(record, this.#config.tokens.touchIntervalSeconds);
     if (this.#config.tokens.cacheSeconds > 0) {
-      if (this.#cache.size > this.#config.tokens.cacheMaxEntries) this.#cache.clear();
+      if (this.#cache.size >= this.#config.tokens.cacheMaxEntries) this.#cache.clear();
       this.#cache.set(key, { principal, until: now + this.#config.tokens.cacheSeconds });
     }
     return principal;

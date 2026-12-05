@@ -18,7 +18,7 @@ import type { AppContext } from "./context.ts";
 import { routeToBackend, serviceFor } from "./routes/backends.ts";
 import { handleMessages, handleModels } from "./routes/messages.ts";
 import { createWebHandler } from "./web/pages.ts";
-import { GatewayError, errorResponse, jsonResponse } from "./util.ts";
+import { GatewayError, errorResponse, jsonResponse, readLimited } from "./util.ts";
 
 /** Interfejs opisuje minimalny kontrakt serwera potrzebny do ustalenia adresu klienta. */
 interface ServerLike {
@@ -50,8 +50,9 @@ function originOf(ctx: AppContext, request: Request): string {
 /** Funkcja czyta treść żądania jako obiekt JSON albo formularz; treść większa niż `limit` bajtów daje błąd 413. */
 async function readJson(request: Request, limit: number): Promise<Record<string, unknown>> {
   const type = request.headers.get("content-type") ?? "";
-  const text = await request.text();
-  if (text.length > limit) throw new GatewayError(413, "payload_too_large", "Treść żądania jest zbyt duża");
+  const bytes = await readLimited(request, limit);
+  if (bytes === undefined) throw new GatewayError(413, "payload_too_large", "Treść żądania jest zbyt duża");
+  const text = new TextDecoder().decode(bytes);
   if (text.trim() === "") return {};
   if (type.includes("application/x-www-form-urlencoded")) return Object.fromEntries(new URLSearchParams(text));
   try {

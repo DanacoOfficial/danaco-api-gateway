@@ -18,7 +18,7 @@ import { createHmac } from "node:crypto";
 import type { AppContext } from "../context.ts";
 import { totpUri } from "../crypto.ts";
 import type { UserRecord, WebSession } from "../store.ts";
-import { GatewayError, nowSeconds, safeEqual } from "../util.ts";
+import { GatewayError, nowSeconds, readLimited, safeEqual } from "../util.ts";
 import { handleAdmin } from "./admin.ts";
 import { csrfField, html, page } from "./html.ts";
 import type { Flash } from "./html.ts";
@@ -331,9 +331,9 @@ function createWebHandler(ctx: AppContext, originOf: OriginResolver): (request: 
     const session = cookie ? await ctx.auth.sessionFor(cookie) : undefined;
     let form = new URLSearchParams();
     if (request.method === "POST") {
-      const text = await request.text();
-      if (text.length > 65536) throw new GatewayError(413, "payload_too_large", "Treść żądania jest zbyt duża");
-      form = new URLSearchParams(text);
+      const bytes = await readLimited(request, ctx.config.server.jsonBodyMaxBytes);
+      if (bytes === undefined) throw new GatewayError(413, "payload_too_large", "Treść żądania jest zbyt duża");
+      form = new URLSearchParams(new TextDecoder().decode(bytes));
     }
     const wr: WebRequest = { ctx, request, url, ip, origin: originOf(ctx, request), form, ...(session ? { session } : {}), ...(cookie ? { cookie } : {}) };
     try {

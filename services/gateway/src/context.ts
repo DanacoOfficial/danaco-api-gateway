@@ -83,6 +83,7 @@ async function createContext(config: GatewayConfig, options: ContextOptions = {}
       mainSessionReserveThreshold: providerConfig.mainSessionReserveThreshold,
       mainSessionReserveMaxShare: providerConfig.mainSessionReserveMaxShare,
       mainSessionIdleSeconds: providerConfig.mainSessionIdleSeconds,
+      mainSessionMaxPins: providerConfig.mainSessionMaxPins,
       replaceStatusCodes: providerConfig.replaceStatusCodes,
       unknownResetInitialSeconds: providerConfig.unknownResetInitialSeconds,
       unknownResetMaxSeconds: providerConfig.unknownResetMaxSeconds,
@@ -91,7 +92,7 @@ async function createContext(config: GatewayConfig, options: ContextOptions = {}
   );
   registry = new ProviderRegistry({ stores, box, pool, config: providerConfig, fetch: providerFetch, log });
   await registry.load();
-  const providerLimits = new AccountLimitsState(providerConfig.replaceStatusCodes);
+  const providerLimits = new AccountLimitsState(providerConfig.replaceStatusCodes, providerConfig.modelLimitsMaxPerAccount);
   const meter = new UsageMeter(stores, log, providerConfig.usageCacheSeconds);
   const broker = new ModelBroker({ registry, pool, limits: providerLimits, meter, config: providerConfig, log, fetch: providerFetch });
   const clientLimits = new ClientLimits({
@@ -102,6 +103,8 @@ async function createContext(config: GatewayConfig, options: ContextOptions = {}
     queueTimeoutSeconds: providerConfig.queueTimeoutSeconds,
     gatewayConcurrent: providerConfig.gatewayConcurrentRequests,
   });
+  const auth = new AuthService(stores, config, box, log);
+  const anonymousLimiter = new SlidingWindow(config.rateLimit.unauthenticatedPerMinute, config.rateLimit.windowSeconds, undefined, config.rateLimit.maxTrackedKeys);
   const sweep = setInterval(() => {
     pool.expire();
     void stores.tokens.purge(config.tokens.purgeGraceSeconds).catch(() => undefined);
@@ -109,24 +112,33 @@ async function createContext(config: GatewayConfig, options: ContextOptions = {}
     void stores.sessions.purge().catch(() => undefined);
   }, config.maintenance.sweepIntervalSeconds * 1000);
   sweep.unref?.();
+  const memorySweep = setInterval(() => {
+    clientLimits.sweep();
+    anonymousLimiter.sweep();
+    auth.sweepCache();
+    meter.sweep();
+    pool.expire();
+  }, config.maintenance.memorySweepIntervalSeconds * 1000);
+  memorySweep.unref?.();
   return {
     config,
     log,
     db,
     stores,
     box,
-    auth: new AuthService(stores, config, box, log),
+    auth,
     pool,
     providerLimits,
     registry,
     meter,
     broker,
     clientLimits,
-    anonymousLimiter: new SlidingWindow(config.rateLimit.unauthenticatedPerMinute, config.rateLimit.windowSeconds, undefined, config.rateLimit.maxTrackedKeys),
+    anonymousLimiter,
     backendFetch: options.backendFetch ?? ((url, init) => fetch(url, init)),
     /** Metoda zatrzymuje zadanie okresowe i zamyka połączenie z bazą danych. */
     async close() {
       clearInterval(sweep);
+      clearInterval(memorySweep);
       await db.close();
     },
   };

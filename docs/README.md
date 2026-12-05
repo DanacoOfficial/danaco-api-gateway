@@ -17,6 +17,7 @@
 | `configuration.md` | zmienne środowiska i klucze pliku konfiguracji z typami, wartościami domyślnymi i zakresami |
 | `deployment.md` | uruchomienie lokalne, kontener, compose, serwer proxy i TLS, kopie zapasowe |
 | `administration.md` | rejestracja i logowanie, konta dostawców, plany, klucze usług, polecenia i panel |
+| `memory-limits.md` | struktury w pamięci procesu: granice, wygasanie, ustawienia i testy |
 | `conventions/branches-and-releases.md` | model gałęzi, ochrona `main`, wydania |
 | `conventions/commits.md` | format commitów i podpis DCO |
 | `conventions/naming.md` | język i zasady nazewnictwa |

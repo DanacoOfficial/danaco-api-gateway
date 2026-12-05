@@ -11,6 +11,8 @@
 
 # Usługa gateway
 
+Status: w budowie, niewdrażana; działająca brama serwera to program Python z repozytorium `danaco-config`.
+
 Brama API w Bun i TypeScript (tryb ścisły): logowanie urządzenia i tokeny, konta użytkowników z planami limitów, pośrednictwo
 modeli z pulą kont dostawcy (rotacja, blokady, limity okien) i trasowanie do usług zaplecza. Bazą jest SQLite albo PostgreSQL.
 
@@ -25,6 +27,7 @@ bun install --frozen-lockfile
 bun run typecheck        # tsc --noEmit w trybie ścisłym
 bun test                 # testy bez sieci i bez działającej bramy
 bun run test:postgres    # testy PostgreSQL; wymagają zmiennej DANACO_API_GATEWAY_TEST_POSTGRES_URL
+bash ../../tools/postgres-test.sh   # te same testy na tymczasowej lokalnej instancji PostgreSQL (initdb, pg_ctl), usuwanej po teście
 bun src/main.ts help     # lista poleceń serwera i administracji
 ```
 

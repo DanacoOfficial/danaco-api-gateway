@@ -24,6 +24,7 @@ import { requestSession } from "./pool.ts";
 import { aliasResponseStream, providerError, requestModel, rewriteModelInPlace } from "./request-info.ts";
 import type { FetchFunction, ProviderRegistry } from "./registry.ts";
 import { UsageScanner } from "./usage.ts";
+import { readPrefix } from "../util.ts";
 import type { UsageMeter } from "./usage.ts";
 
 /** Interfejs opisuje żądanie przekazywane do dostawcy w imieniu użytkownika. */
@@ -236,7 +237,7 @@ class ModelBroker {
         return this.#present(this.#track(response, account, upstreamModel, request.userId, started, request));
       }
       pool.release(account);
-      const errorText = (await response.text().catch(() => "")).slice(0, config.errorReadLimitBytes);
+      const errorText = new TextDecoder().decode(await readPrefix(response, config.errorReadLimitBytes));
       const error = providerError(errorText);
       if (response.status === 401 && registry.canRefresh(account) && !refreshed.has(account)) {
         refreshed.add(account);

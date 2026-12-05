@@ -24,6 +24,7 @@ interface PoolSettings {
   mainSessionReserveThreshold: number;
   mainSessionReserveMaxShare: number;
   mainSessionIdleSeconds: number;
+  mainSessionMaxPins: number;
   replaceStatusCodes: readonly number[];
   unknownResetInitialSeconds: number;
   unknownResetMaxSeconds: number;
@@ -193,6 +194,10 @@ class AccountPool {
       gone.push([value.account, value]);
       this.#exclusions.delete(key);
     }
+    this.#activePins(now);
+    const live = new Set(this.#source());
+    for (const account of [...this.#lastAssigned.keys()]) if (!live.has(account)) this.#lastAssigned.delete(account);
+    for (const account of [...this.#unknownCounts.keys()]) if (!live.has(account)) this.#unknownCounts.delete(account);
     return gone;
   }
 
@@ -302,7 +307,24 @@ class AccountPool {
   /** Metoda odnotowuje przyjęcie żądania przez konto: zeruje licznik blokad nieznanych i przypisuje sesję główną do konta. */
   accepted(account: string, role: RequestRole, session: string | undefined): void {
     this.#unknownCounts.delete(account);
-    if (role === "main" && session) this.#mainPins.set(session, [account, this.#clock()]);
+    if (role === "main" && session) {
+      this.#mainPins.set(session, [account, this.#clock()]);
+      if (this.#mainPins.size > this.#settings.mainSessionMaxPins) this.#trimPins();
+    }
+  }
+
+  /** Metoda usuwa przypisania najdawniej aktywnych sesji głównych, aż liczba przypisań zmieści się w granicy z konfiguracji. */
+  #trimPins(): void {
+    const oldest = [...this.#mainPins].sort((a, b) => a[1][1] - b[1][1]);
+    for (const [session] of oldest) {
+      if (this.#mainPins.size <= this.#settings.mainSessionMaxPins) break;
+      this.#mainPins.delete(session);
+    }
+  }
+
+  /** Metoda zwraca liczbę wpisów w każdej strukturze pamięci puli; służy diagnostyce i testom. */
+  sizes(): { exclusions: number; unknownCounts: number; inflight: number; mainPins: number; lastAssigned: number } {
+    return { exclusions: this.#exclusions.size, unknownCounts: this.#unknownCounts.size, inflight: this.#inflight.size, mainPins: this.#mainPins.size, lastAssigned: this.#lastAssigned.size };
   }
 
   /** Metoda odnawia czas aktywności przypisanej sesji głównej. */
