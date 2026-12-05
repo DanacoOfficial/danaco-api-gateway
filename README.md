@@ -19,6 +19,8 @@
 
 # Danaco API Gateway
 
+> **Status: w budowie, niewdrażana.** Działająca brama serwera to program Python z repozytorium `danaco-config`; ta brama jej nie zastępuje.
+
 Brama danaco-code jest zdalną usługą sieciową, przez którą silnik danaco-code każdego użytkownika loguje się kontem Danaco, korzysta z modeli i z pozostałych usług produktu. Silnik zna tylko jedną domenę, czyli adres bramy, i pobiera wszystko spod ścieżek `/v1/*`.
 
 ## Rola bramy

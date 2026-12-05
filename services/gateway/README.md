@@ -11,6 +11,8 @@
 
 # Usługa gateway
 
+Status: w budowie, niewdrażana; działająca brama serwera to program Python z repozytorium `danaco-config`.
+
 Brama API w Bun i TypeScript (tryb ścisły): logowanie urządzenia i tokeny, konta użytkowników z planami limitów, pośrednictwo
 modeli z pulą kont dostawcy (rotacja, blokady, limity okien) i trasowanie do usług zaplecza. Bazą jest SQLite albo PostgreSQL.
 

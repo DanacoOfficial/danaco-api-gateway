@@ -10,6 +10,8 @@
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Uruchomienie bramy
 
+**Status: w budowie, niewdrażana.** Brama nie jest wdrożona na żadnym serwerze, a działająca brama serwera to program Python z repozytorium `danaco-config`. Dokument opisuje uruchomienie lokalne i w kontenerze na potrzeby budowy; nie opisuje wdrożenia produkcyjnego, jednostek systemowych ani przejścia z programu Python.
+
 Brama jest usługą sieciową napisaną w języku TypeScript dla środowiska Bun. Uruchamia się z samej konfiguracji, więc nie jest związana z żadnym serwerem. Dokument opisuje uruchomienie lokalne, w kontenerze oraz za serwerem proxy.
 
 ## Wymagania

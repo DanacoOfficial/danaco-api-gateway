@@ -19,6 +19,7 @@ Format według [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), w
 
 ### Added
 
+- Status projektu w README i dokumentacji: w budowie, niewdrażana; działająca brama serwera to program Python z `danaco-config`.
 - Przegląd struktur w pamięci co `DANACO_API_GATEWAY_MEMORY_SWEEP_INTERVAL_SECONDS`: usuwa wygasłe okna limitów żądań użytkowników,
   wpisy pamięci podręcznej tokenów, sumy zużycia i blokady kont; wykaz struktur i granic w `docs/memory-limits.md`.
 - Ustawienia `DANACO_API_GATEWAY_MAIN_SESSION_MAX_PINS` i `DANACO_API_GATEWAY_MODEL_LIMITS_MAX_PER_ACCOUNT` (granice przypisań sesji głównych
