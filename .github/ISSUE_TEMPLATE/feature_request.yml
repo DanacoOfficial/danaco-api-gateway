@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           .github/ISSUE_TEMPLATE/feature_request.yml
+# Responsibility:   Issue form for a request of a change.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          0.2.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
+name: Wniosek o zmianę
+description: Nowa możliwość lub zmiana działania.
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem do rozwiązania
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proponowane rozwiązanie
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Rozważone rozwiązania alternatywne
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

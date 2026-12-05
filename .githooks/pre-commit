@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           .githooks/pre-commit
+# Responsibility:   Pre-commit hook: the staged subset of the project standard check and gitleaks on the index.
+# Dependencies:     tools/standard/check-project-standard.py, gitleaks
+# Author:           Danaco Official
+# Version:          0.2.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
+# Hak pre-commit: szybki podzbiór kontroli standardu projektu dla zmian w indeksie (`--staged`) i gitleaks na indeksie.
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+python3 -I tools/standard/check-project-standard.py --root "$root" --staged
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --no-banner --redact . >/dev/null
+else
+  echo "pre-commit: brak programu gitleaks; zainstaluj go przed commitem" >&2
+  exit 1
+fi
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl
