@@ -80,7 +80,7 @@ class ModelBroker {
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #alias: { client: string; upstream: string } | undefined;
 
-  /** Konstruktor składa funkcję wysyłania żądań (z opcjonalnym pośrednikiem wyjścia), zegar, oczekiwanie i aliasy modeli. */
+  /** Konstruktor składa funkcję wysyłania żądań (z opcjonalnym proxy wyjścia), zegar, oczekiwanie i aliasy modeli. */
   constructor(options: BrokerOptions) {
     this.#o = options;
     const proxy = options.config.egressProxyUrl;

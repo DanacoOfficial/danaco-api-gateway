@@ -17,7 +17,7 @@ Brama jest usługą sieciową napisaną w języku TypeScript dla środowiska Bun
 ## Wymagania
 
 - Bun w wersji 1.3 lub nowszej (uruchomienie bez kontenera).
-- Albo Docker z wtyczką Compose (uruchomienie w kontenerze).
+- Albo Docker z pluginem Compose (uruchomienie w kontenerze).
 - Opcjonalnie PostgreSQL (testy bramy przeszły na wersji 18). Domyślnie brama używa SQLite, który nie wymaga osobnego serwera.
 
 ## Uruchomienie lokalne
@@ -51,7 +51,7 @@ docker compose -f deploy/compose.yaml up -d --build
 docker compose -f deploy/compose.yaml exec gateway bun src/main.ts users create --email admin@example.com --name Admin --admin --stdin
 ```
 
-Zmienne `DANACO_API_GATEWAY_IMAGE`, `DANACO_API_GATEWAY_BIND` i `DANACO_API_GATEWAY_PUBLISHED_PORT` pozwalają zmienić nazwę obrazu, adres i port publikacji. Katalog `deploy/secrets` (poza repozytorium: wpisany w `.gitignore`) powinien mieć prawa ograniczone do właściciela, a pliki sekretów prawa odczytu dla wszystkich, aby użytkownik 10001 mógł je odczytać.
+Zmienne `DANACO_API_GATEWAY_IMAGE`, `DANACO_API_GATEWAY_BIND` i `DANACO_API_GATEWAY_PUBLISHED_PORT` pozwalają zmienić nazwę obrazu, adres i port publikacji. Katalog `deploy/secrets` (poza repozytorium: wpisany w `.gitignore`) powinien mieć prawa ograniczone do konta i grupy katalogu, a pliki sekretów prawa odczytu dla wszystkich, aby użytkownik 10001 mógł je odczytać.
 
 ### PostgreSQL w compose
 
@@ -87,7 +87,7 @@ Opcja `flush_interval -1` wyłącza buforowanie odpowiedzi, co jest konieczne dl
 
 Brama może też sama kończyć TLS: wystarczy ustawić `DANACO_API_GATEWAY_TLS_CERT_FILE` i `DANACO_API_GATEWAY_TLS_KEY_FILE`. Kontrola zdrowia kontenera wykrywa wtedy protokół HTTPS.
 
-Adres publiczny bramy jest wartością konfiguracji po stronie silnika danaco-code. Brama nie zakłada żadnego adresu: do czasu ustalenia adresu publicznego można uruchamiać ją pod dowolnym adresem tymczasowym.
+Adres publiczny bramy jest wartością konfiguracji po stronie Code CLI. Brama nie zakłada żadnego adresu: do czasu ustalenia adresu publicznego można uruchamiać ją pod dowolnym adresem tymczasowym.
 
 ## Kilka instancji
 
