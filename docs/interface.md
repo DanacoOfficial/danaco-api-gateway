@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/interface.md -->
+<!-- Responsibility:   Describes the interface contract of the gateway: endpoints, response and error shapes, backend headers. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          0.2.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Umowa interfejsu danaco-code
 
 Dokument opisuje interfejs HTTP, który brama udostępnia silnikowi danaco-code oraz usługom zaplecza. Silnik zna tylko jedną domenę, czyli adres bramy, i pobiera wszystko spod ścieżek `/v1/*`. Każde żądanie niesie nagłówek `Authorization: Bearer <token>`, z wyjątkiem żądań rozpoczynających logowanie i odnawiających token.
@@ -42,7 +49,7 @@ Przebieg opiera się na RFC 8628 i składa się z czterech kroków.
    }
    ```
 
-   Adres `verification_uri` pochodzi z konfiguracji (`DANACO_GATEWAY_PUBLIC_URL`). Gdy adres publiczny nie jest ustawiony, brama wyprowadza go z adresu żądania.
+   Adres `verification_uri` pochodzi z konfiguracji (`DANACO_API_GATEWAY_PUBLIC_URL`). Gdy adres publiczny nie jest ustawiony, brama wyprowadza go z adresu żądania.
 2. Użytkownik otwiera `verification_uri` w przeglądarce, loguje się kontem Danaco i zatwierdza albo odrzuca kod.
 3. Silnik co `interval` sekund wywołuje `POST /v1/auth/token` z ciałem `{"device_code": "..."}`. Do czasu rozstrzygnięcia odpowiedź ma kod stanu 400 i ciało `{"error":"authorization_pending"}`. Pozostałe możliwe wartości pola `error` to `slow_down` (odpytywanie jest zbyt częste, a odstęp zostaje zwiększony o pięć sekund), `expired_token` (kod jest nieznany, wygasł albo został już wykorzystany) oraz `access_denied`.
 4. Po zatwierdzeniu odpowiedź ma kod stanu 200:
@@ -90,7 +97,7 @@ Dla tokenu nieznanego, wygasłego albo unieważnionego odpowiedź ma postać `{"
 ## Modele
 
 - `POST /v1/messages` jest zgodny z interfejsem Messages, w tym z odpowiedzią strumieniową SSE (`"stream": true`). Brama wybiera konto dostawcy z puli, podstawia jego poświadczenie, ponawia próbę na kolejnym koncie po odrzuceniu z przyczyny leżącej po stronie konta i zlicza zużycie tokenów na użytkownika i model. Odpowiedź strumieniowa jest przekazywana bez buforowania. Wymaga zakresu `models`.
-- `GET /v1/models` zwraca listę modeli w formacie interfejsu Messages: z konfiguracji bramy, gdy lista jest ustawiona (`DANACO_GATEWAY_MODELS`), a w przeciwnym razie z odpowiedzi dostawcy.
+- `GET /v1/models` zwraca listę modeli w formacie interfejsu Messages: z konfiguracji bramy, gdy lista jest ustawiona (`DANACO_API_GATEWAY_MODELS`), a w przeciwnym razie z odpowiedzi dostawcy.
 
 Silnik może dodać opcjonalne nagłówki, które brama odczytuje i nie przekazuje dostawcy:
 
@@ -116,13 +123,13 @@ Brama sprawdza token, dodaje nagłówki tożsamości użytkownika i przekazuje �
 
 | Ścieżka | Usługa | Zmienna adresu |
 |---|---|---|
-| `/v1/code/mcp`, `/v1/code/files/*` | `mcp` | `DANACO_GATEWAY_BACKEND_MCP_URL` |
-| `/v1/code/components/*` | `components` | `DANACO_GATEWAY_BACKEND_COMPONENTS_URL` |
-| `/v1/code/environments` | `environments` | `DANACO_GATEWAY_BACKEND_ENVIRONMENTS_URL` |
-| `/v1/code/sessions` | `sessions` | `DANACO_GATEWAY_BACKEND_SESSIONS_URL` |
-| `/v1/code/runners` | `runners` | `DANACO_GATEWAY_BACKEND_RUNNERS_URL` |
-| `/v1/code/channels` | `channels` | `DANACO_GATEWAY_BACKEND_CHANNELS_URL` |
-| `/v1/code/marketplace` | `marketplace` | `DANACO_GATEWAY_BACKEND_MARKETPLACE_URL` |
+| `/v1/code/mcp`, `/v1/code/files/*` | `mcp` | `DANACO_API_GATEWAY_BACKEND_MCP_URL` |
+| `/v1/code/components/*` | `components` | `DANACO_API_GATEWAY_BACKEND_COMPONENTS_URL` |
+| `/v1/code/environments` | `environments` | `DANACO_API_GATEWAY_BACKEND_ENVIRONMENTS_URL` |
+| `/v1/code/sessions` | `sessions` | `DANACO_API_GATEWAY_BACKEND_SESSIONS_URL` |
+| `/v1/code/runners` | `runners` | `DANACO_API_GATEWAY_BACKEND_RUNNERS_URL` |
+| `/v1/code/channels` | `channels` | `DANACO_API_GATEWAY_BACKEND_CHANNELS_URL` |
+| `/v1/code/marketplace` | `marketplace` | `DANACO_API_GATEWAY_BACKEND_MARKETPLACE_URL` |
 
 Przedrostek ścieżki obejmuje także podścieżki, na przykład `/v1/code/sessions/abc`.
 
@@ -152,7 +159,7 @@ Zaplecze powinno ufać tym nagłówkom wyłącznie wtedy, gdy żądanie przyszł
 | Brak ważnego tokenu | 401, nagłówek `WWW-Authenticate: Bearer` |
 | Token bez zakresu `code` | 403, kod `insufficient_scope` |
 
-Limit czasu dotyczy oczekiwania na nagłówki odpowiedzi zaplecza (`DANACO_GATEWAY_BACKEND_<USŁUGA>_TIMEOUT_SECONDS`, domyślnie 300 sekund). Po otrzymaniu nagłówków treść odpowiedzi może płynąć bez ograniczenia czasu.
+Limit czasu dotyczy oczekiwania na nagłówki odpowiedzi zaplecza (`DANACO_API_GATEWAY_BACKEND_<USŁUGA>_TIMEOUT_SECONDS`, domyślnie 300 sekund). Po otrzymaniu nagłówków treść odpowiedzi może płynąć bez ograniczenia czasu.
 
 ## Punkty pomocnicze
 
@@ -166,3 +173,7 @@ Limit czasu dotyczy oczekiwania na nagłówki odpowiedzi zaplecza (`DANACO_GATEW
 ## Zakresy tokenów
 
 Tokeny dostępu, odnowienia i długoterminowe niosą zakresy `models` (punkty modeli) oraz `code` (trasowanie do zaplecza). Punkty `/v1/auth/*` nie wymagają zakresu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

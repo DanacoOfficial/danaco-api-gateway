@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/administration.md -->
+<!-- Responsibility:   Describes administration of the gateway: registration, provider accounts, plans, service keys, commands and the panel. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          0.2.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Administracja bramą
 
 Dokument opisuje konta użytkowników, rejestrację i logowanie, konta dostawców modeli, plany i limity, klucze usług, polecenia wiersza poleceń, panel administracyjny oraz dziennik audytu.
@@ -14,7 +21,7 @@ Dokument opisuje konta użytkowników, rejestrację i logowanie, konta dostawcó
 
 ## Rejestracja i logowanie
 
-Tryb rejestracji ustawia zmienna `DANACO_GATEWAY_REGISTRATION_MODE`.
+Tryb rejestracji ustawia zmienna `DANACO_API_GATEWAY_REGISTRATION_MODE`.
 
 | Tryb | Zachowanie |
 |---|---|
@@ -30,7 +37,7 @@ bun src/main.ts users create --email admin@example.com --name Admin --admin --st
 
 Hasło przekazuje się na standardowym wejściu (`--stdin`) albo w zmiennej środowiska wskazanej opcją `--secret-env`. Hasła nie przyjmuje się z argumentów polecenia, bo trafiałyby do historii powłoki.
 
-Logowanie w przeglądarce odbywa się na stronie `/login` adresem e-mail i hasłem. Hasła są przechowywane jako skróty `Argon2id`. Po kilku kolejnych nieudanych próbach (`DANACO_GATEWAY_LOGIN_FAILURES_MAX`) konto jest blokowane na `DANACO_GATEWAY_LOGIN_LOCK_SECONDS`, a próby logowania z jednego adresu IP są ograniczane. Komunikat o błędnych danych jest taki sam dla nieistniejącego konta i dla błędnego hasła.
+Logowanie w przeglądarce odbywa się na stronie `/login` adresem e-mail i hasłem. Hasła są przechowywane jako skróty `Argon2id`. Po kilku kolejnych nieudanych próbach (`DANACO_API_GATEWAY_LOGIN_FAILURES_MAX`) konto jest blokowane na `DANACO_API_GATEWAY_LOGIN_LOCK_SECONDS`, a próby logowania z jednego adresu IP są ograniczane. Komunikat o błędnych danych jest taki sam dla nieistniejącego konta i dla błędnego hasła.
 
 Użytkownik może włączyć drugi składnik TOTP (RFC 6238) na stronie `/security`: brama pokazuje sekret oraz adres `otpauth`, a włączenie wymaga potwierdzenia kodem z aplikacji. Po włączeniu logowanie wymaga kodu, a ten sam kod nie działa dwa razy. Sekrety TOTP są w bazie danych zaszyfrowane kluczem głównym. Jeżeli użytkownik utraci dostęp do aplikacji uwierzytelniającej, administrator wyłącza mu drugi składnik w panelu albo poleceniem `users reset-totp`, a użytkownik konfiguruje go od nowa na stronie `/security`.
 
@@ -58,7 +65,7 @@ printf '%s' "$KLUCZ" | bun src/main.ts providers add --name account-1 --kind api
 printf '%s' '{"access_token":"...","refresh_token":"...","expires_in":3600}' | bun src/main.ts providers add --name account-2 --kind oauth --stdin
 ```
 
-Odnawianie tokenów kont `oauth` wymaga ustawienia `DANACO_GATEWAY_PROVIDER_OAUTH_TOKEN_URL` i `DANACO_GATEWAY_PROVIDER_OAUTH_CLIENT_ID`. Nazwa konta może zawierać litery, cyfry, kropki, myślniki i podkreślenia; zapis konta o istniejącej nazwie zastępuje jego poświadczenie i zdejmuje blokady.
+Odnawianie tokenów kont `oauth` wymaga ustawienia `DANACO_API_GATEWAY_PROVIDER_OAUTH_TOKEN_URL` i `DANACO_API_GATEWAY_PROVIDER_OAUTH_CLIENT_ID`. Nazwa konta może zawierać litery, cyfry, kropki, myślniki i podkreślenia; zapis konta o istniejącej nazwie zastępuje jego poświadczenie i zdejmuje blokady.
 
 Pozostałe polecenia: `providers list`, `providers disable <nazwa>`, `providers enable <nazwa>`, `providers clear <nazwa>` (zdejmuje blokady konta) oraz `providers remove <nazwa>`. Te same operacje są dostępne w panelu.
 
@@ -84,7 +91,7 @@ Każdy użytkownik ma plan. Plan określa:
 | Tokeny dziennie, tokeny miesięcznie | Limity sumy tokenów wejściowych i wyjściowych w dobie i miesiącu kalendarzowym w strefie czasu uniwersalnego; 0 oznacza brak limitu. |
 | Dozwolone modele | Lista nazw modeli; pusta oznacza wszystkie. |
 
-Plan `standard` (nazwa z `DANACO_GATEWAY_DEFAULT_PLAN`) jest zakładany przy pierwszym starcie z limitem 120 żądań na minutę i 8 żądań równoległych, bez limitów tokenów. Plany zapisuje się w panelu (`/admin/plans`) albo poleceniem:
+Plan `standard` (nazwa z `DANACO_API_GATEWAY_DEFAULT_PLAN`) jest zakładany przy pierwszym starcie z limitem 120 żądań na minutę i 8 żądań równoległych, bez limitów tokenów. Plany zapisuje się w panelu (`/admin/plans`) albo poleceniem:
 
 ```bash
 bun src/main.ts plans save --name pro --rpm 500 --concurrent 20 --daily 0 --monthly 50000000 --models "model-a,model-b"
@@ -97,11 +104,11 @@ Zużycie jest zapisywane w dziennym liczniku w rozbiciu na użytkownika, konto d
 
 Usługa zaplecza, która sprawdza tokeny użytkowników punktem `/v1/auth/introspect`, potrzebuje klucza usługi. Administrator tworzy go w panelu (`/admin/service-keys`) albo poleceniem `service-keys create <nazwa>`. Klucz jest widoczny tylko w chwili utworzenia i jest przechowywany jako skrót. Polecenie `service-keys revoke <nazwa>` go unieważnia.
 
-Klucz, który brama wysyła do zaplecza przy trasowaniu (`DANACO_GATEWAY_BACKEND_<USŁUGA>_KEY`), jest osobnym wpisem konfiguracji bramy, a nie kluczem z tej listy.
+Klucz, który brama wysyła do zaplecza przy trasowaniu (`DANACO_API_GATEWAY_BACKEND_<USŁUGA>_KEY`), jest osobnym wpisem konfiguracji bramy, a nie kluczem z tej listy.
 
 ## Polecenia wiersza poleceń
 
-Polecenia działają bezpośrednio na bazie danych wskazanej konfiguracją, więc nie wymagają działającej bramy. W kontenerze uruchamia się je przez `docker compose exec gateway bun src/main.ts <polecenie>`. Opcja `--json` zwraca wynik w formacie JSON.
+Polecenia działają bezpośrednio na bazie danych wskazanej konfiguracją, więc nie wymagają działającej bramy. Bez kontenera uruchamia się je w katalogu `services/gateway` (`bun src/main.ts <polecenie>`), w kontenerze przez `docker compose -f deploy/compose.yaml exec gateway bun src/main.ts <polecenie>`. Opcja `--json` zwraca wynik w formacie JSON.
 
 | Polecenie | Działanie |
 |---|---|
@@ -134,3 +141,7 @@ Brama zapisuje w bazie danych wpisy audytu dla zdarzeń: logowanie udane i nieud
 - Odpowiedzi dla klienta nie zawierają nagłówków dostawcy identyfikujących organizację ani nagłówków limitów kont.
 - Pliki cookie sesji mają atrybuty `HttpOnly` i `SameSite=Lax`, a przy adresie publicznym z HTTPS także `Secure`.
 - Tokeny CSRF, kontrola nagłówka `Origin` oraz ograniczanie częstotliwości żądań nieuwierzytelnionych chronią strony przeglądarkowe przed nadużyciami.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

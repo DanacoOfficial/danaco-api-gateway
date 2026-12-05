@@ -1,0 +1,4 @@
+# Wyjątki od kontroli standardu projektu (warstwa 1): reguła, wzorzec ścieżki, uzasadnienie; kolumny rozdziela tabulator.
+# Reguła to identyfikator (na przykład naming.case), grupa z gwiazdką (naming.*) albo gwiazdka. Wzorzec to glob; `katalog/**` obejmuje drzewo.
+# Wiersz bez uzasadnienia jest błędem konfiguracji. Wyjątek wpisuje się tylko dla pliku, którego nie da się zmienić (wymóg narzędzia, kod zewnętrzny).
+host.paths	tests/standard/test_check_project_standard.py	Plik jest identyczną kopią testu wzorca kontroli standardu; zawiera przykładowe ścieżki serwera jako dane testowe reguły host.paths i nie może być zmieniany lokalnie.

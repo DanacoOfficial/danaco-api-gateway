@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           .gitattributes
+# Responsibility:   Attributes of the files: line endings and binary files.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          0.2.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
+# Pliki tekstowe są przechowywane i wypisywane z końcami wierszy LF na każdej platformie.
+* text=auto eol=lf
+
+# Skrypty Windows zachowują końce wierszy CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Pliki binarne nie są konwertowane.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.xz binary
+*.7z binary
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

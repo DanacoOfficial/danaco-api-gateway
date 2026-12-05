@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           .github/ISSUE_TEMPLATE/bug_report.yml
+# Responsibility:   Issue form for a defect report.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          0.2.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
+name: Zgłoszenie błędu
+description: Niepoprawne działanie produktu.
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Podatności bezpieczeństwa nie zgłasza się tutaj; użyj **Security → Report a vulnerability** (patrz `SECURITY.md`).
+  - type: input
+    id: version
+    attributes:
+      label: Wersja lub commit
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Opis błędu
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Kroki odtworzenia
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Wynik oczekiwany i otrzymany
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Dzienniki i komunikaty błędów
+      description: Bez sekretów i danych osobowych.
+      render: text
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

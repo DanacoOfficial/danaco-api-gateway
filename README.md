@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           README.md -->
+<!-- Responsibility:   Describes Danaco API Gateway: role, features, interface summary, quick start, layout and development. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          0.2.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
@@ -47,13 +54,14 @@ Pełny opis znajduje się w dokumencie [docs/interface.md](docs/interface.md).
 ## Szybki start
 
 ```bash
-bun install
-export DANACO_GATEWAY_MASTER_KEY="$(openssl rand -hex 32)"
+cd services/gateway
+bun install --frozen-lockfile
+export DANACO_API_GATEWAY_MASTER_KEY="$(openssl rand -hex 32)"
 printf '%s' 'hasło-administratora' | bun src/main.ts users create --email admin@example.com --name Admin --admin --stdin
 bun src/main.ts serve
 ```
 
-W kontenerze: `docker compose up -d --build` (opis w dokumencie [docs/deployment.md](docs/deployment.md)).
+W kontenerze: `docker compose -f deploy/compose.yaml up -d --build` (opis w dokumencie [docs/deployment.md](docs/deployment.md)).
 
 ## Dokumentacja
 
@@ -64,21 +72,35 @@ W kontenerze: `docker compose up -d --build` (opis w dokumencie [docs/deployment
 
 ## Struktura repozytorium
 
-| Katalog | Zawartość |
+Profil repozytorium: `usluga` (usługa serwerowa).
+
+| Ścieżka | Zawartość |
 |---|---|
-| `src/` | Kod bramy: konfiguracja, baza danych i migracje, uwierzytelnianie, pośrednictwo modeli (`src/models`), trasowanie (`src/routes`), strony i panel (`src/web`), polecenia |
-| `tests/` | Testy jednostkowe i integracyjne całej umowy interfejsu |
-| `docs/` | Dokumentacja |
-| `Dockerfile`, `compose.yaml`, `env.example`, `config.example.json` | Uruchomienie i przykłady konfiguracji |
+| `services/gateway/` | Usługa bramy w Bun i TypeScript: `src/` (konfiguracja, baza danych i migracje, uwierzytelnianie, pośrednictwo modeli w `src/models`, trasowanie w `src/routes`, strony i panel w `src/web`, polecenia), `tests/` (testy jednostkowe i integracyjne), `Dockerfile`, `package.json` |
+| `deploy/` | Plik `compose.yaml` i przykład konfiguracji JSON `config.example.json` |
+| `docs/` | Dokumentacja bramy i konwencje repozytorium |
+| `tests/` | Testy przekrojowe: układ repozytorium, kontrola standardu, weryfikacja, uruchomienie testów usługi |
+| `tools/` | Kontrola standardu projektu (`tools/standard`) i pełna weryfikacja lokalna (`tools/verify`) |
+| `.env.example` | Wzór zmiennych środowiska bez wartości |
+| `.githooks/` | Haki `pre-commit` i `pre-push` |
 
 ## Rozwój
 
 ```bash
-bun install
+git config core.hooksPath .githooks
+cd services/gateway
+bun install --frozen-lockfile
 bun run typecheck   # kontrola typów (TypeScript w trybie ścisłym)
-bun test            # testy; bez sieci, z bazą SQLite w pamięci
+bun test            # testy; bez sieci (blokada w tests/offline.ts), z bazą SQLite w pamięci
 ```
+
+Testy wymagające serwera PostgreSQL (`bun run test:postgres`) są osobne i uruchamiają się tylko, gdy zmienna `DANACO_API_GATEWAY_TEST_POSTGRES_URL` wskazuje bazę testową.
+Kontrola zgodności ze standardem projektu: `python3 -I tools/standard/check-project-standard.py --full` (z korzenia repozytorium).
 
 ---
 
 © 2026 Danaco Official [Danaco Holding Group Sp. z o.o.]. Wszelkie prawa zastrzeżone.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->
