@@ -40,7 +40,7 @@ bun src/main.ts help     # lista poleceń serwera i administracji
 | `src/app.ts`, `src/routes/`, `src/web/` | warstwa HTTP: punkty `/v1/*`, trasowanie do zaplecz, strony i panel administratora |
 | `src/auth.ts`, `src/crypto.ts`, `src/store.ts`, `src/db.ts`, `src/migrations.ts` | konta, tokeny, szyfrowanie, magazyny danych i migracje |
 | `src/models/` | pośrednictwo modeli: broker, pula kont, blokady, limity okien, limity żądań, odczyt zużycia |
-| `tests/` | testy jednostkowe i integracyjne (`*.test.ts`), moduł `offline.ts` blokujący sieć, pomocnicy testów |
+| `tests/` | testy jednostkowe i integracyjne (`*.test.ts`), moduł `offline.ts` blokujący sieć, moduły pomocnicze testów |
 | `bunfig.toml` | konfiguracja uruchamiania testów: moduł `tests/offline.ts` ładowany przed testami |
 | `Dockerfile`, `.dockerignore` | obraz kontenera usługi (plik compose leży w `deploy/`) |
 

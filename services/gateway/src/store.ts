@@ -12,7 +12,7 @@
 // kody urządzeń, sesje przeglądarkowe, klucze usług, konta dostawców, zużycie oraz dziennik audytu.
 // Wszystkie zapytania są zapisane we wspólnym dla SQLite i PostgreSQL podzbiorze języka SQL.
 
-import { num } from "./db.ts";
+import { toNumber } from "./db.ts";
 import type { Db } from "./db.ts";
 import { GatewayError, newId, newOrderedId, nowSeconds, randomToken, sha256Hex } from "./util.ts";
 
@@ -150,16 +150,16 @@ function toUser(row: Record<string, unknown>): UserRecord {
     email: String(row["email"]),
     name: String(row["name"]),
     plan: String(row["plan"]),
-    isAdmin: num(row["is_admin"]) === 1,
-    disabled: num(row["disabled"]) === 1,
-    totpEnabled: num(row["totp_enabled"]) === 1,
-    createdAt: num(row["created_at"]),
-    lastLoginAt: num(row["last_login_at"]),
+    isAdmin: toNumber(row["is_admin"]) === 1,
+    disabled: toNumber(row["disabled"]) === 1,
+    totpEnabled: toNumber(row["totp_enabled"]) === 1,
+    createdAt: toNumber(row["created_at"]),
+    lastLoginAt: toNumber(row["last_login_at"]),
     passwordHash: String(row["password_hash"]),
     totpSecret: String(row["totp_secret"]),
-    totpLastStep: num(row["totp_last_step"]),
-    failedLogins: num(row["failed_logins"]),
-    lockedUntil: num(row["locked_until"]),
+    totpLastStep: toNumber(row["totp_last_step"]),
+    failedLogins: toNumber(row["failed_logins"]),
+    lockedUntil: toNumber(row["locked_until"]),
   };
 }
 
@@ -184,7 +184,7 @@ class UserStore {
 
   /** Metoda zwraca liczbę użytkowników. */
   async count(): Promise<number> {
-    return num((await this.#db.get("SELECT COUNT(*) AS n FROM users"))?.["n"]);
+    return toNumber((await this.#db.get("SELECT COUNT(*) AS n FROM users"))?.["n"]);
   }
 
   /** Metoda zapisuje nowego użytkownika i zwraca jego rekord. */
@@ -250,7 +250,7 @@ class UserStore {
   /** Metoda zwiększa licznik nieudanych logowań i blokuje konto po przekroczeniu progu. */
   async recordFailure(id: string, max: number, lockSeconds: number): Promise<void> {
     const row = await this.#db.get("UPDATE users SET failed_logins = failed_logins + 1 WHERE id = ? RETURNING failed_logins", [id]);
-    if (row && num(row["failed_logins"]) >= max)
+    if (row && toNumber(row["failed_logins"]) >= max)
       await this.#db.run("UPDATE users SET locked_until = ?, failed_logins = 0 WHERE id = ?", [nowSeconds() + lockSeconds, id]);
   }
 
@@ -265,10 +265,10 @@ function toPlan(row: Record<string, unknown>): Plan {
   return {
     name: String(row["name"]),
     description: String(row["description"]),
-    requestsPerMinute: num(row["requests_per_minute"]),
-    concurrentRequests: num(row["concurrent_requests"]),
-    dailyTokenLimit: num(row["daily_token_limit"]),
-    monthlyTokenLimit: num(row["monthly_token_limit"]),
+    requestsPerMinute: toNumber(row["requests_per_minute"]),
+    concurrentRequests: toNumber(row["concurrent_requests"]),
+    dailyTokenLimit: toNumber(row["daily_token_limit"]),
+    monthlyTokenLimit: toNumber(row["monthly_token_limit"]),
     allowedModels: String(row["allowed_models"])
       .split(",")
       .map((item) => item.trim())
@@ -323,13 +323,13 @@ function toInvitation(row: Record<string, unknown>): Invitation {
     id: String(row["id"]),
     email: String(row["email"]),
     plan: String(row["plan"]),
-    isAdmin: num(row["is_admin"]) === 1,
+    isAdmin: toNumber(row["is_admin"]) === 1,
     createdBy: String(row["created_by"]),
-    createdAt: num(row["created_at"]),
-    expiresAt: num(row["expires_at"]),
-    usedAt: num(row["used_at"]),
+    createdAt: toNumber(row["created_at"]),
+    expiresAt: toNumber(row["expires_at"]),
+    usedAt: toNumber(row["used_at"]),
     usedBy: String(row["used_by"]),
-    revoked: num(row["revoked"]) === 1,
+    revoked: toNumber(row["revoked"]) === 1,
   };
 }
 
@@ -390,11 +390,11 @@ function toToken(row: Record<string, unknown>): TokenRecord {
     scopes: scopes === "" ? [] : scopes.split(SCOPE_SEPARATOR),
     name: String(row["name"]),
     hint: String(row["hint"]),
-    createdAt: num(row["created_at"]),
-    expiresAt: num(row["expires_at"]),
-    lastUsedAt: num(row["last_used_at"]),
-    usedAt: num(row["used_at"]),
-    revokedAt: num(row["revoked_at"]),
+    createdAt: toNumber(row["created_at"]),
+    expiresAt: toNumber(row["expires_at"]),
+    lastUsedAt: toNumber(row["last_used_at"]),
+    usedAt: toNumber(row["used_at"]),
+    revokedAt: toNumber(row["revoked_at"]),
   };
 }
 
@@ -491,10 +491,10 @@ function toDevice(row: Record<string, unknown>): DeviceCode {
     status: String(row["status"]) as DeviceCode["status"],
     userId: String(row["user_id"]),
     clientName: String(row["client_name"]),
-    intervalSeconds: num(row["interval_seconds"]),
-    lastPollAt: num(row["last_poll_at"]),
-    createdAt: num(row["created_at"]),
-    expiresAt: num(row["expires_at"]),
+    intervalSeconds: toNumber(row["interval_seconds"]),
+    lastPollAt: toNumber(row["last_poll_at"]),
+    createdAt: toNumber(row["created_at"]),
+    expiresAt: toNumber(row["expires_at"]),
   };
 }
 
@@ -580,8 +580,8 @@ class SessionStore {
   /** Metoda znajduje ważną sesję przeglądarkową po ciasteczku albo zwraca `undefined`. */
   async find(cookie: string): Promise<WebSession | undefined> {
     const row = await this.#db.get("SELECT id, user_id, csrf, expires_at FROM web_sessions WHERE id = ?", [sha256Hex(cookie)]);
-    if (!row || num(row["expires_at"]) <= nowSeconds()) return undefined;
-    return { id: String(row["id"]), userId: String(row["user_id"]), csrf: String(row["csrf"]), expiresAt: num(row["expires_at"]) };
+    if (!row || toNumber(row["expires_at"]) <= nowSeconds()) return undefined;
+    return { id: String(row["id"]), userId: String(row["user_id"]), csrf: String(row["csrf"]), expiresAt: toNumber(row["expires_at"]) };
   }
 
   /** Metoda niszczy sesję przeglądarkową wskazaną ciasteczkiem. */
@@ -631,7 +631,7 @@ class ServiceKeyStore {
 
   async list(): Promise<Array<{ name: string; createdAt: number; revoked: boolean }>> {
     const rows = await this.#db.all("SELECT name, created_at, revoked_at FROM service_keys ORDER BY name");
-    return rows.map((row) => ({ name: String(row["name"]), createdAt: num(row["created_at"]), revoked: num(row["revoked_at"]) > 0 }));
+    return rows.map((row) => ({ name: String(row["name"]), createdAt: toNumber(row["created_at"]), revoked: toNumber(row["revoked_at"]) > 0 }));
   }
 }
 
@@ -642,9 +642,9 @@ function toProvider(row: Record<string, unknown>): ProviderAccountRecord {
     kind: String(row["kind"]) as ProviderAccountRecord["kind"],
     label: String(row["label"]),
     status: String(row["status"]) as ProviderAccountRecord["status"],
-    expiresAt: num(row["expires_at"]),
-    createdAt: num(row["created_at"]),
-    updatedAt: num(row["updated_at"]),
+    expiresAt: toNumber(row["expires_at"]),
+    createdAt: toNumber(row["created_at"]),
+    updatedAt: toNumber(row["updated_at"]),
   };
 }
 
@@ -729,7 +729,7 @@ class UsageStore {
   /** Metoda zwraca sumę tokenów wejściowych i wyjściowych użytkownika w okresie wskazanym przedrostkiem klucza dnia. */
   async tokensFor(userId: string, dayPrefix: string): Promise<number> {
     const row = await this.#db.get("SELECT COALESCE(SUM(input_tokens + output_tokens), 0) AS n FROM usage_daily WHERE user_id = ? AND day LIKE ?", [userId, `${dayPrefix}%`]);
-    return num(row?.["n"]);
+    return toNumber(row?.["n"]);
   }
 
   /** Metoda zwraca wiersze zużycia dla użytkownika albo dnia. */
@@ -744,12 +744,12 @@ class UsageStore {
       userId: String(row["user_id"]),
       account: String(row["account"]),
       model: String(row["model"]),
-      requests: num(row["requests"]),
-      unknownRequests: num(row["unknown_requests"]),
-      inputTokens: num(row["input_tokens"]),
-      outputTokens: num(row["output_tokens"]),
-      cacheReadInputTokens: num(row["cache_read_input_tokens"]),
-      cacheCreationInputTokens: num(row["cache_creation_input_tokens"]),
+      requests: toNumber(row["requests"]),
+      unknownRequests: toNumber(row["unknown_requests"]),
+      inputTokens: toNumber(row["input_tokens"]),
+      outputTokens: toNumber(row["output_tokens"]),
+      cacheReadInputTokens: toNumber(row["cache_read_input_tokens"]),
+      cacheCreationInputTokens: toNumber(row["cache_creation_input_tokens"]),
     }));
   }
 }
@@ -787,7 +787,7 @@ class AuditStore {
 
   /** Metoda zwraca liczbę wpisów dziennika audytu; służy diagnostyce i testom. */
   async count(): Promise<number> {
-    return num((await this.#db.get("SELECT COUNT(*) AS total FROM audit_log"))?.["total"]);
+    return toNumber((await this.#db.get("SELECT COUNT(*) AS total FROM audit_log"))?.["total"]);
   }
 
   /** Metoda zwraca ostatnie wpisy dziennika audytu, opcjonalnie z filtrem po akcji. */
@@ -797,7 +797,7 @@ class AuditStore {
       : await this.#db.all("SELECT * FROM audit_log ORDER BY id DESC LIMIT ?", [limit]);
     return rows.map((row) => ({
       id: String(row["id"]),
-      ts: num(row["ts"]),
+      ts: toNumber(row["ts"]),
       actorType: String(row["actor_type"]),
       actorId: String(row["actor_id"]),
       action: String(row["action"]),

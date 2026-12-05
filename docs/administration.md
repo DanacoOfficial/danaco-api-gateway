@@ -15,9 +15,9 @@ Dokument opisuje konta użytkowników, rejestrację i logowanie, konta dostawcó
 ## Model dostępu
 
 - Panel bramy jest przeznaczony wyłącznie dla administratora Danaco. Zwykły użytkownik nie ma w nim żadnych funkcji: strony `/admin/*` odpowiadają mu kodem 403.
-- Użytkownik korzysta z bramy przez silnik danaco-code. Przeglądarki używa tylko do rejestracji, logowania i zatwierdzenia kodu urządzenia (`/device`) oraz do ustawień bezpieczeństwa własnego konta (`/security`: zmiana hasła i drugi składnik TOTP).
-- Użytkownik nie tworzy kluczy dostępu w przeglądarce. Tokeny do pracy automatycznej wydaje z silnika po zalogowaniu urządzenia (`POST /v1/auth/long-lived-tokens`), a unieważnia je tym samym interfejsem. Opisuje to dokument z umową interfejsu.
-- Silnik uwierzytelnia się wobec bramy wyłącznie jako użytkownik Danaco. Tokeny i konta dostawców modeli należą do bramy i nigdy nie opuszczają jej bazy danych w postaci jawnej.
+- Użytkownik korzysta z bramy przez Code CLI. Przeglądarki używa tylko do rejestracji, logowania i zatwierdzenia kodu urządzenia (`/device`) oraz do ustawień bezpieczeństwa własnego konta (`/security`: zmiana hasła i drugi składnik TOTP).
+- Użytkownik nie tworzy kluczy dostępu w przeglądarce. Tokeny do pracy automatycznej wydaje z Code CLI po zalogowaniu urządzenia (`POST /v1/auth/long-lived-tokens`), a unieważnia je tym samym interfejsem. Opisuje to dokument z umową interfejsu.
+- Code CLI uwierzytelnia się wobec bramy wyłącznie jako użytkownik Danaco. Tokeny i konta dostawców modeli należą do bramy i nigdy nie opuszczają jej bazy danych w postaci jawnej.
 
 ## Rejestracja i logowanie
 
@@ -41,7 +41,7 @@ Logowanie w przeglądarce odbywa się na stronie `/login` adresem e-mail i hasł
 
 Użytkownik może włączyć drugi składnik TOTP (RFC 6238) na stronie `/security`: brama pokazuje sekret oraz adres `otpauth`, a włączenie wymaga potwierdzenia kodem z aplikacji. Po włączeniu logowanie wymaga kodu, a ten sam kod nie działa dwa razy. Sekrety TOTP są w bazie danych zaszyfrowane kluczem głównym. Jeżeli użytkownik utraci dostęp do aplikacji uwierzytelniającej, administrator wyłącza mu drugi składnik w panelu albo poleceniem `users reset-totp`, a użytkownik konfiguruje go od nowa na stronie `/security`.
 
-Zatwierdzenie kodu urządzenia odbywa się na stronie `/device`: zalogowany użytkownik wpisuje kod pokazany przez silnik albo otwiera adres z kodem, sprawdza nazwę programu i zatwierdza albo odrzuca prośbę. Wszystkie formularze mają tokeny CSRF, a brama sprawdza nagłówek `Origin`.
+Zatwierdzenie kodu urządzenia odbywa się na stronie `/device`: zalogowany użytkownik wpisuje kod pokazany przez Code CLI albo otwiera adres z kodem, sprawdza nazwę programu i zatwierdza albo odrzuca prośbę. Wszystkie formularze mają tokeny CSRF, a brama sprawdza nagłówek `Origin`.
 
 ## Konta dostawców modeli
 

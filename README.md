@@ -21,12 +21,12 @@
 
 > **Status: w budowie, niewdrażana.** Działająca brama serwera to program Python z repozytorium `danaco-config`; ta brama jej nie zastępuje.
 
-Brama danaco-code jest zdalną usługą sieciową, przez którą silnik danaco-code każdego użytkownika loguje się kontem Danaco, korzysta z modeli i z pozostałych usług produktu. Silnik zna tylko jedną domenę, czyli adres bramy, i pobiera wszystko spod ścieżek `/v1/*`.
+Brama danaco-code jest zdalną usługą sieciową, przez którą Code CLI każdego użytkownika loguje się kontem Danaco, korzysta z modeli i z pozostałych usług produktu. Code CLI zna tylko jedną domenę, czyli adres bramy, i pobiera wszystko spod ścieżek `/v1/*`.
 
 ## Rola bramy
 
-- Silnik uwierzytelnia się wobec bramy wyłącznie jako użytkownik Danaco (logowanie urządzenia, tokeny krótkotrwałe z odnawianiem, tokeny długoterminowe do pracy automatycznej).
-- Brama przechowuje tokeny i klucze dostawców modeli oraz ich rotację. Silnik nigdy ich nie widzi.
+- Code CLI uwierzytelnia się wobec bramy wyłącznie jako użytkownik Danaco (logowanie urządzenia, tokeny krótkotrwałe z odnawianiem, tokeny długoterminowe do pracy automatycznej).
+- Brama przechowuje tokeny i klucze dostawców modeli oraz ich rotację. Code CLI nigdy ich nie widzi.
 - Brama trasuje żądania do usług zaplecza (serwer MCP programów Danaco, dystrybucja komponentów, środowiska, sesje, runnery, kanały i marketplace), dodając tożsamość użytkownika i klucz usługi.
 - Brama nie jest związana z żadnym serwerem: uruchamia się z samej konfiguracji (zmienne środowiska i plik JSON).
 
@@ -45,7 +45,7 @@ Brama danaco-code jest zdalną usługą sieciową, przez którą silnik danaco-c
 |---|---|
 | `POST /v1/auth/device`, `POST /v1/auth/token` | Logowanie urządzenia |
 | `POST /v1/auth/refresh`, `POST /v1/auth/logout`, `GET /v1/auth/me` | Odnawianie, wylogowanie, dane użytkownika |
-| `POST`, `GET`, `DELETE /v1/auth/long-lived-tokens` | Tokeny długoterminowe wydawane z silnika |
+| `POST`, `GET`, `DELETE /v1/auth/long-lived-tokens` | Tokeny długoterminowe wydawane z Code CLI |
 | `POST /v1/auth/introspect` | Sprawdzenie tokenu przez usługę zaplecza z kluczem usługi |
 | `POST /v1/messages`, `GET /v1/models` | Modele zgodne z interfejsem Messages, także strumieniowo |
 | `/v1/code/mcp`, `/v1/code/files/*`, `/v1/code/components/*`, `/v1/code/environments`, `/v1/code/sessions`, `/v1/code/runners`, `/v1/code/channels`, `/v1/code/marketplace` | Trasowanie do zaplecz |

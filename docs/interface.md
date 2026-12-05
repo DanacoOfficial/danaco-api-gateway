@@ -10,7 +10,7 @@
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Umowa interfejsu danaco-code
 
-Dokument opisuje interfejs HTTP, który brama udostępnia silnikowi danaco-code oraz usługom zaplecza. Silnik zna tylko jedną domenę, czyli adres bramy, i pobiera wszystko spod ścieżek `/v1/*`. Każde żądanie niesie nagłówek `Authorization: Bearer <token>`, z wyjątkiem żądań rozpoczynających logowanie i odnawiających token.
+Dokument opisuje interfejs HTTP, który brama udostępnia Code CLI oraz usługom zaplecza. Code CLI zna tylko jedną domenę, czyli adres bramy, i pobiera wszystko spod ścieżek `/v1/*`. Każde żądanie niesie nagłówek `Authorization: Bearer <token>`, z wyjątkiem żądań rozpoczynających logowanie i odnawiających token.
 
 ## Konwencje
 
@@ -36,7 +36,7 @@ Kod maszynowy znajduje się zarówno w polu `code`, jak i w polu `error.code`. P
 
 Przebieg opiera się na RFC 8628 i składa się z czterech kroków.
 
-1. Silnik wywołuje `POST /v1/auth/device` z opcjonalnym polem `client_name`. Brama zwraca:
+1. Code CLI wywołuje `POST /v1/auth/device` z opcjonalnym polem `client_name`. Brama zwraca:
 
    ```json
    {
@@ -51,7 +51,7 @@ Przebieg opiera się na RFC 8628 i składa się z czterech kroków.
 
    Adres `verification_uri` pochodzi z konfiguracji (`DANACO_API_GATEWAY_PUBLIC_URL`). Gdy adres publiczny nie jest ustawiony, brama wyprowadza go z adresu żądania.
 2. Użytkownik otwiera `verification_uri` w przeglądarce, loguje się kontem Danaco i zatwierdza albo odrzuca kod.
-3. Silnik co `interval` sekund wywołuje `POST /v1/auth/token` z ciałem `{"device_code": "..."}`. Do czasu rozstrzygnięcia odpowiedź ma kod stanu 400 i ciało `{"error":"authorization_pending"}`. Pozostałe możliwe wartości pola `error` to `slow_down` (odpytywanie jest zbyt częste, a odstęp zostaje zwiększony o pięć sekund), `expired_token` (kod jest nieznany, wygasł albo został już wykorzystany) oraz `access_denied`.
+3. Code CLI co `interval` sekund wywołuje `POST /v1/auth/token` z ciałem `{"device_code": "..."}`. Do czasu rozstrzygnięcia odpowiedź ma kod stanu 400 i ciało `{"error":"authorization_pending"}`. Pozostałe możliwe wartości pola `error` to `slow_down` (odpytywanie jest zbyt częste, a odstęp zostaje zwiększony o pięć sekund), `expired_token` (kod jest nieznany, wygasł albo został już wykorzystany) oraz `access_denied`.
 4. Po zatwierdzeniu odpowiedź ma kod stanu 200:
 
    ```json
@@ -74,7 +74,7 @@ Przebieg opiera się na RFC 8628 i składa się z czterech kroków.
 
 ## Tokeny długoterminowe
 
-Tokeny długoterminowe służą do pracy automatycznej na maszynach bez człowieka, na przykład w zadaniach systemów ciągłej integracji. Użytkownik nie tworzy ich w panelu bramy, tylko wydaje je z silnika po zalogowaniu urządzenia.
+Tokeny długoterminowe służą do pracy automatycznej na maszynach bez człowieka, na przykład w zadaniach systemów ciągłej integracji. Użytkownik nie tworzy ich w panelu bramy, tylko wydaje je z Code CLI po zalogowaniu urządzenia.
 
 | Punkt | Opis |
 |---|---|
@@ -99,7 +99,7 @@ Dla tokenu nieznanego, wygasłego albo unieważnionego odpowiedź ma postać `{"
 - `POST /v1/messages` jest zgodny z interfejsem Messages, w tym z odpowiedzią strumieniową SSE (`"stream": true`). Brama wybiera konto dostawcy z puli, podstawia jego poświadczenie, ponawia próbę na kolejnym koncie po odrzuceniu z przyczyny leżącej po stronie konta i zlicza zużycie tokenów na użytkownika i model. Odpowiedź strumieniowa jest przekazywana bez buforowania. Wymaga zakresu `models`.
 - `GET /v1/models` zwraca listę modeli w formacie interfejsu Messages: z konfiguracji bramy, gdy lista jest ustawiona (`DANACO_API_GATEWAY_MODELS`), a w przeciwnym razie z odpowiedzi dostawcy.
 
-Silnik może dodać opcjonalne nagłówki, które brama odczytuje i nie przekazuje dostawcy:
+Code CLI może dodać opcjonalne nagłówki, które brama odczytuje i nie przekazuje dostawcy:
 
 | Nagłówek | Znaczenie |
 |---|---|

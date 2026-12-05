@@ -31,7 +31,7 @@ function raw(value: string): Raw {
 }
 
 /** Funkcja zamienia znaki specjalne HTML na encje. */
-function esc(value: unknown): string {
+function escapeHtml(value: unknown): string {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -45,7 +45,7 @@ function part(value: unknown): string {
   if (value instanceof Raw) return value.value;
   if (Array.isArray(value)) return value.map(part).join("");
   if (value === null || value === undefined || value === false) return "";
-  return esc(value);
+  return escapeHtml(value);
 }
 
 /** Funkcja jest znacznikiem szablonu: wartości wstawiane do szablonu są ucieczkowane, chyba że są fragmentami `Raw` albo tablicami takich fragmentów. */
@@ -129,7 +129,7 @@ function when(seconds: number): string {
   return seconds > 0 ? new Date(seconds * 1000).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "—";
 }
 
-export { Raw, csrfField, esc, html, page, raw, when };
+export { Raw, csrfField, escapeHtml, html, page, raw, when };
 export type { Flash, PageOptions };
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

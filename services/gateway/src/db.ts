@@ -56,7 +56,7 @@ function sqliteLocation(url: string): string {
 }
 
 /** Funkcja zwraca liczbę z pola bazy danych, które sterownik mógł zwrócić jako tekst lub liczbę dużą. */
-function num(value: unknown): number {
+function toNumber(value: unknown): number {
   if (typeof value === "number") return value;
   if (typeof value === "bigint") return Number(value);
   if (typeof value === "string") return Number(value);
@@ -141,7 +141,7 @@ async function migrate(db: Db): Promise<number[]> {
   return applied;
 }
 
-export { migrate, num, numberPlaceholders, openDatabase };
+export { migrate, toNumber, numberPlaceholders, openDatabase };
 export type { Db, Dialect, Row };
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
