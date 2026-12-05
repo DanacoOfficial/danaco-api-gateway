@@ -110,6 +110,7 @@ async function createContext(config: GatewayConfig, options: ContextOptions = {}
     void stores.tokens.purge(config.tokens.purgeGraceSeconds).catch(() => undefined);
     void stores.devices.purge(config.tokens.devicePurgeGraceSeconds).catch(() => undefined);
     void stores.sessions.purge().catch(() => undefined);
+    void stores.audit.purge(config.maintenance.auditRetentionDays).catch((error: Error) => log.error("audit_purge_failed", { error: error.message }));
   }, config.maintenance.sweepIntervalSeconds * 1000);
   sweep.unref?.();
   const memorySweep = setInterval(() => {

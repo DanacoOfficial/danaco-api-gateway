@@ -34,8 +34,9 @@ albo wygasanie. Granice i okresy przeglądu są ustawieniami z przedrostkiem `DA
 | `UsageScanner.#buffer` | odpowiedź dostawcy | czytanie liczników kończy się po przekroczeniu limitu bajtów | `USAGE_SCAN_LIMIT_BYTES` | `memory-limits.test.ts` |
 | `Reader.declarations` (moduł konfiguracji) | stała lista ustawień | tylko przy opisie ustawień | | `config.test.ts` |
 
-Odpowiedzi dostawcy przekazywane klientowi są strumieniowane bez buforowania całości. Dane trwałe (tabele bazy danych) nie należą do tej listy; przegląd
-okresowy usuwa z bazy wygasłe tokeny, kody urządzeń i sesje, a tabela audytu rośnie bez granicy i wymaga osobnej retencji.
+Odpowiedzi dostawcy przekazywane klientowi są strumieniowane bez buforowania całości. Dane trwałe (tabele bazy danych) nie należą do tej listy; zadanie
+okresowe (`SWEEP_INTERVAL_SECONDS`) usuwa z bazy wygasłe tokeny, kody urządzeń i sesje oraz wpisy dziennika audytu starsze niż
+`AUDIT_RETENTION_DAYS` (domyślnie 365 dni; 0 wyłącza usuwanie).
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

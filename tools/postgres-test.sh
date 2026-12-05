@@ -17,7 +17,14 @@ set -uo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 for program in initdb pg_ctl psql bun python3; do
-  command -v "$program" >/dev/null 2>&1 || { echo "postgres-test: brak programu $program w PATH" >&2; exit 1; }
+  if ! command -v "$program" >/dev/null 2>&1; then
+    {
+      echo "postgres-test: BŁĄD: brak programu $program w PATH, więc testów PostgreSQL nie można uruchomić (nie są pomijane)."
+      echo "Instrukcja: zainstaluj serwer PostgreSQL (programy initdb, pg_ctl i psql) albo dodaj do PATH katalog z tymi programami,"
+      echo "na przykład: PATH=<katalog programów PostgreSQL>:\$PATH bash tools/postgres-test.sh; wymagane są też programy bun i python3."
+    } >&2
+    exit 1
+  fi
 done
 
 directory=$(mktemp -d "${TMPDIR:-/tmp}/gateway-postgres.XXXXXX")

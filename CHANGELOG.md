@@ -19,6 +19,14 @@ Format według [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), w
 
 ### Added
 
+- Limit przerwy między fragmentami odpowiedzi dostawcy `DANACO_API_GATEWAY_PROVIDER_STREAM_IDLE_TIMEOUT_SECONDS` (domyślnie 600): cisza przerywa
+  odpowiedź, przerywa żądanie do dostawcy i zwalnia konto, a zdarzenie `provider_stream_idle_timeout` trafia do dziennika.
+- Ścieżki `/v1/code/*` z zakodowanym ukośnikiem, ukośnikiem wstecznym albo kropką (`%2f`, `%5c`, `%2e`) są odrzucane z kodem 404 bez wywołania zaplecza.
+
+- Retencja dziennika audytu: `DANACO_API_GATEWAY_AUDIT_RETENTION_DAYS` (domyślnie 365, 0 wyłącza) i okresowe czyszczenie tabeli `audit_log`; testy na SQLite
+  i na PostgreSQL (`tools/postgres-test.sh`).
+- `tests/postgres/test-postgres.sh` uruchamia testy PostgreSQL w `tests/run-all.sh`; brak programów PostgreSQL jest jawnym błędem z instrukcją.
+
 - Status projektu w README i dokumentacji: w budowie, niewdrażana; działająca brama serwera to program Python z `danaco-config`.
 - Przegląd struktur w pamięci co `DANACO_API_GATEWAY_MEMORY_SWEEP_INTERVAL_SECONDS`: usuwa wygasłe okna limitów żądań użytkowników,
   wpisy pamięci podręcznej tokenów, sumy zużycia i blokady kont; wykaz struktur i granic w `docs/memory-limits.md`.
@@ -39,6 +47,10 @@ Format według [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), w
 
 ### Changed
 
+- `DANACO_API_GATEWAY_PROVIDER_TIMEOUT_SECONDS` ogranicza czas oczekiwania na nagłówki odpowiedzi dostawcy (po upływie: błąd 504 `provider_timeout`),
+  a nie łączny czas strumienia; dotąd każda odpowiedź, także poprawnie płynący strumień, była przerywana po tym czasie.
+- Hak `pre-push` uruchamia `tests/run-all.sh`.
+- `tools/standard` w wersji 1.2.0 (wzorzec szablonu repozytorium): migracje i pliki danych są wyłączone z reguły nagłówków.
 - Układ repozytorium według profilu `usluga`: kod i testy w `services/gateway/`, pliki uruchomieniowe w `deploy/`.
 - Zmienne środowiska mają przedrostek `DANACO_API_GATEWAY_` (dawniej `DANACO_GATEWAY_`); wykaz zmian w `docs/configuration.md`.
 - Plik `env.example` zmieniono na `.env.example`; plik opisuje wyłącznie zmienne bez wartości.

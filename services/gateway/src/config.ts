@@ -75,6 +75,7 @@ interface ProviderConfig {
   modelLimitsMaxPerAccount: number;
   responseHeadersAllowed: string[];
   requestTimeoutSeconds: number;
+  streamIdleTimeoutSeconds: number;
   gatewayConcurrentRequests: number;
   queueMax: number;
   queueTimeoutSeconds: number;
@@ -134,7 +135,7 @@ interface GatewayConfig {
     loginFailuresMax: number;
     loginLockSeconds: number;
   };
-  maintenance: { sweepIntervalSeconds: number; memorySweepIntervalSeconds: number };
+  maintenance: { sweepIntervalSeconds: number; memorySweepIntervalSeconds: number; auditRetentionDays: number };
   ui: { usageTableRows: number; auditPageSize: number; auditCliLimit: number };
   provider: ProviderConfig;
   models: ModelInfo[];
@@ -400,6 +401,7 @@ function readProvider(r: Reader): ProviderConfig {
       "x-should-retry",
     ]),
     requestTimeoutSeconds: r.number("PROVIDER_TIMEOUT_SECONDS", "provider.timeout_seconds", 600, 1),
+    streamIdleTimeoutSeconds: r.number("PROVIDER_STREAM_IDLE_TIMEOUT_SECONDS", "provider.stream_idle_timeout_seconds", 600, 1),
     gatewayConcurrentRequests: r.number("GATEWAY_CONCURRENT_REQUESTS", "provider.gateway_concurrent_requests", 4000, 1),
     queueMax: r.number("CLIENT_QUEUE_MAX", "provider.client_queue_max", 1000, 0),
     queueTimeoutSeconds: r.number("CLIENT_QUEUE_TIMEOUT_SECONDS", "provider.client_queue_timeout_seconds", 30, 0),
@@ -519,6 +521,7 @@ function buildConfig(r: Reader): GatewayConfig {
     maintenance: {
       sweepIntervalSeconds: r.number("SWEEP_INTERVAL_SECONDS", "maintenance.sweep_interval_seconds", 60, 1),
       memorySweepIntervalSeconds: r.number("MEMORY_SWEEP_INTERVAL_SECONDS", "maintenance.memory_sweep_interval_seconds", 60, 1),
+      auditRetentionDays: r.number("AUDIT_RETENTION_DAYS", "maintenance.audit_retention_days", 365, 0, 36500),
     },
     ui: {
       usageTableRows: r.number("UI_USAGE_TABLE_ROWS", "ui.usage_table_rows", 500, 1),

@@ -87,7 +87,8 @@ Limity zużycia użytkowników (żądania na minutę, żądania równoległe, to
 | `DANACO_API_GATEWAY_PROVIDER_OAUTH_TOKEN_URL` | `provider.oauth_token_url` | pusty | Adres punktu tokenów dostawcy używany do odnawiania tokenów kont rodzaju `oauth`. |
 | `DANACO_API_GATEWAY_PROVIDER_OAUTH_CLIENT_ID` | `provider.oauth_client_id` | pusty | Identyfikator klienta przesyłany przy odnawianiu tokenów. |
 | `DANACO_API_GATEWAY_PROVIDER_REFRESH_MARGIN_SECONDS` | `provider.refresh_margin_seconds` | `300` | Na ile sekund przed końcem ważności brama odnawia token konta. |
-| `DANACO_API_GATEWAY_PROVIDER_TIMEOUT_SECONDS` | `provider.timeout_seconds` | `600` | Najdłuższy czas jednego żądania do dostawcy. |
+| `DANACO_API_GATEWAY_PROVIDER_TIMEOUT_SECONDS` | `provider.timeout_seconds` | `600` | Najdłuższy czas oczekiwania na nagłówki odpowiedzi dostawcy (po upływie brama odpowiada 504); łączny czas trwania strumienia nie jest ograniczony, dopóki dostawca nadsyła dane. |
+| `DANACO_API_GATEWAY_PROVIDER_STREAM_IDLE_TIMEOUT_SECONDS` | `provider.stream_idle_timeout_seconds` | `600` | Najdłuższa przerwa między kolejnymi fragmentami odpowiedzi dostawcy; po upływie odpowiedź jest przerywana, konto zwalniane, a zdarzenie `provider_stream_idle_timeout` trafia do dziennika. |
 | `DANACO_API_GATEWAY_EGRESS_PROXY_URL` | `provider.egress_proxy_url` | pusty | Serwer proxy dla ruchu do dostawcy. |
 | `DANACO_API_GATEWAY_RESPONSE_HEADERS_ALLOWED` | `provider.response_headers_allowed` | lista podstawowa | Nagłówki odpowiedzi dostawcy przekazywane klientowi (lista po przecinkach, wzorzec zakończony gwiazdką oznacza przedrostek). Nagłówki identyfikujące organizację nigdy nie są przekazywane. |
 
@@ -135,6 +136,7 @@ Wszystkie poniższe wartości są ustawieniami modułu konfiguracji; kod bramy n
 | `DANACO_API_GATEWAY_RATE_MAX_TRACKED_KEYS` | `rate_limit.max_tracked_keys` | `50000` | Liczba kluczy limitu żądań nieuwierzytelnionych, po przekroczeniu której brama usuwa klucze bez zdarzeń w oknie. |
 | `DANACO_API_GATEWAY_SWEEP_INTERVAL_SECONDS` | `maintenance.sweep_interval_seconds` | `60` | Odstęp zadania okresowego usuwającego wygasłe blokady, tokeny, kody urządzeń i sesje. |
 | `DANACO_API_GATEWAY_MEMORY_SWEEP_INTERVAL_SECONDS` | `maintenance.memory_sweep_interval_seconds` | `60` | Odstęp przeglądu struktur w pamięci: usuwane są wygasłe okna limitów żądań, wpisy pamięci podręcznej tokenów, sumy zużycia i blokady kont. |
+| `DANACO_API_GATEWAY_AUDIT_RETENTION_DAYS` | `maintenance.audit_retention_days` | `365` | Retencja dziennika audytu w dniach (0 do 36500): zadanie okresowe (co `SWEEP_INTERVAL_SECONDS`) usuwa z bazy wpisy starsze niż ta liczba dni; wartość 0 wyłącza usuwanie. |
 | `DANACO_API_GATEWAY_MAIN_SESSION_MAX_PINS` | `provider.main_session_max_pins` | `10000` | Największa liczba przypisań sesji głównych do kont; po przekroczeniu usuwane są przypisania najdawniej aktywne. |
 | `DANACO_API_GATEWAY_MODEL_LIMITS_MAX_PER_ACCOUNT` | `provider.model_limits_max_per_account` | `64` | Największa liczba zapamiętanych limitów modeli jednego konta; po przekroczeniu usuwane są limity o najwcześniejszym terminie. |
 | `DANACO_API_GATEWAY_UI_USAGE_TABLE_ROWS` | `ui.usage_table_rows` | `500` | Największa liczba wierszy tabeli zużycia w panelu. |

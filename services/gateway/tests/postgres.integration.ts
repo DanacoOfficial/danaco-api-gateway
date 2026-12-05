@@ -79,6 +79,23 @@ suite("PostgreSQL", () => {
     expect(await h.ctx.stores.invitations.consume(invitation.invitation.id, "u")).toBe(true);
     expect(await h.ctx.stores.invitations.consume(invitation.invitation.id, "u")).toBe(false);
   });
+
+  test("retencja dziennika audytu usuwa wpisy starsze niż okres z konfiguracji i zostawia nowsze", async () => {
+    const day = 86400;
+    const now = Math.floor(Date.now() / 1000);
+    await h.ctx.stores.audit.write({ actorType: "system", action: "retention.old" });
+    await h.ctx.stores.audit.write({ actorType: "system", action: "retention.edge" });
+    await h.ctx.stores.audit.write({ actorType: "system", action: "retention.new" });
+    await h.ctx.db.run("UPDATE audit_log SET ts = ? WHERE action = ?", [now - 40 * day, "retention.old"]);
+    await h.ctx.db.run("UPDATE audit_log SET ts = ? WHERE action = ?", [now - 29 * day, "retention.edge"]);
+    const before = await h.ctx.stores.audit.count();
+    expect(await h.ctx.stores.audit.purge(0)).toBe(0);
+    expect(await h.ctx.stores.audit.count()).toBe(before);
+    expect(await h.ctx.stores.audit.purge(30)).toBe(1);
+    expect(await h.ctx.stores.audit.count()).toBe(before - 1);
+    expect((await h.ctx.stores.audit.recent(50, "retention.")).map((entry) => entry.action).sort()).toEqual(["retention.edge", "retention.new"]);
+    expect(typeof (await h.ctx.stores.audit.count())).toBe("number");
+  });
 });
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

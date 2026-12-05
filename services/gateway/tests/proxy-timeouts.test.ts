@@ -44,13 +44,13 @@ async function singleSlotPlan(): Promise<void> {
 }
 
 describe("limit czasu dostawcy", () => {
-  test("brak odpowiedzi dostawcy w limicie czasu daje 502, zwalnia konto i miejsce w limicie", async () => {
+  test("brak nagłówków odpowiedzi dostawcy w limicie czasu daje 504, zwalnia konto i miejsce w limicie", async () => {
     const { token } = await setup({ DANACO_API_GATEWAY_PROVIDER_TIMEOUT_SECONDS: "1" });
     h.provider.respond = neverAnswers;
     const started = performance.now();
     const response = await h.json("POST", "/v1/messages", { headers: { authorization: `Bearer ${token}` }, body });
     const elapsed = performance.now() - started;
-    expect(response.status).toBe(502);
+    expect(response.status).toBe(504);
     expect(response.body["type"]).toBe("error");
     expect(elapsed).toBeGreaterThanOrEqual(900);
     expect(elapsed).toBeLessThan(4000);
