@@ -57,6 +57,8 @@ Format według [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), w
 - Wartości logiczne w konfiguracji przyjmują wyłącznie zapisy `1`, `true`, `yes`, `on`, `0`, `false`, `no`, `off`.
 - Ustawienia puli kont, blokad i limitów nie mają wartości domyślnych poza modułem konfiguracji.
 - Testy PostgreSQL przeniesiono do `services/gateway/tests/postgres.integration.ts` (polecenie `bun run test:postgres`).
+- `SECURITY.md` opisuje bieżącą konfigurację bezpieczeństwa organizacji GitHub „Danaco — repozytoria publiczne”: Dependabot (alerty i aktualizacje
+  zabezpieczeń), skanowanie sekretów z push protection i prywatne zgłaszanie podatności włączone; CodeQL i GitHub Actions wyłączone.
 
 ### Fixed
 
