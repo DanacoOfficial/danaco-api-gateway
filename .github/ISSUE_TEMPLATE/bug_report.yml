@@ -1,0 +1,27 @@
+name: Bug report / Zgłoszenie błędu
+description: A defect observed in Danaco API Gateway / Błąd zaobserwowany w Danaco API Gateway
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security vulnerabilities are reported privately to support@danaco-group.pl, not here.
+        Podatności zgłasza się poufnie na support@danaco-group.pl, nie tutaj.
+  - type: input
+    id: version
+    attributes:
+      label: Version or date of use / Wersja albo data użycia
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Kroki odtworzenia
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Actual and expected result / Wynik rzeczywisty i oczekiwany
+    validations:
+      required: true

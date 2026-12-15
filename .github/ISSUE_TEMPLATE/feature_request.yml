@@ -1,0 +1,14 @@
+name: Feature request / Propozycja funkcji
+description: A proposal for Danaco API Gateway / Propozycja dla Danaco API Gateway
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Need and use case / Potrzeba i przypadek użycia
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour / Proponowane działanie

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas / Pytania i pomysły
+    url: https://github.com/DanacoOfficial/danaco-api-gateway/discussions
+    about: Discussions of Danaco API Gateway / Dyskusje o Danaco API Gateway
+  - name: Sales, licences, purchase / Sprzedaż, licencje, zakup
+    url: mailto:support@danaco-group.pl
+    about: Commercial contact of Danaco Holding Group / Kontakt handlowy Danaco Holding Group
